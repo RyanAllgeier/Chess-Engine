@@ -58,6 +58,15 @@ void printBitBoard(uint64_t bb){
 
 }
 
+uint64_t combineTeam(struct Team team){
+    // Combines Team into one bitboard then returns it
+    uint64_t board= 0x0000000000000000ULL;
+    for (int i = 0;i<6;i++){
+        board |= team.pieces[i];
+    }
+    return board
+}
+
 int main(void){
     struct Board board = setup();
     printBitBoard(board.w.pieces[0]);
