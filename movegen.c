@@ -177,3 +177,10 @@ uint64_t bishopAttacks(int index, uint64_t blocked){
     assert(!(attacks & 1ULL << index));
     return attacks;
 }
+
+uint64_t queenAttacks(int index, uint64_t blocked){
+    uint64_t rook = rookAttacks(index,blocked);
+    uint64_t bishop = bishopAttacks(index,blocked);
+    uint64_t queen = rook | bishop;
+    return queen;
+}
