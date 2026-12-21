@@ -104,4 +104,39 @@ uint64_t kingAttacks(int index){
     return attacks;
 }
 
+uint64_t rookAttacks(int index, uint64_t blocked){
+    int rank = index / 8;
+    int file = index % 8;
+    uint64_t attacks = 0;
+    for (int i = file+1;i<=7;i++){
+        int temp = rank * 8 + i;
+        attacks = attacks | (1ULL << temp);
+        if (blocked & (1ULL << temp)){
+            break;
+        }
+    }
+    for (int i = file-1;i>=0;i--){
+        int temp = rank * 8 + i;
+        attacks = attacks | (1ULL << temp);
+        if (blocked & (1ULL << temp)){
+            break;
+        }
+    }
+    for (int i = rank+1;i<=7;i++){
+        int temp = i * 8 + file;
+        attacks = attacks | (1ULL << temp);
+        if (blocked & (1ULL << temp)){
+            break;
+        }
+    }
+    for (int i = rank-1;i>=0;i--){
+        int temp = i * 8 + file;
+        attacks = attacks | (1ULL << temp);
+        if (blocked & (1ULL << temp)){
+            break;
+        }
+    }
+    assert(!(attacks & (1ULL << index)));
+    return attacks;
+}
 

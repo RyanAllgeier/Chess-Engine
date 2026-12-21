@@ -6,7 +6,6 @@ int main(void){
     //char Fen[] = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
     struct Board board2 = setup();
     initAttackTables();
-    printBitBoard(knight_attacks[28]);
-    printBitBoard(king_attacks[28]);
+    printBitBoard(rookAttacks(28,board2.w.pieces[0]));
     return 0;
 }

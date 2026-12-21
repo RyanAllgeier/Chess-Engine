@@ -8,5 +8,7 @@ extern uint64_t knight_attacks[64];
 void initAttackTables(void);
 uint64_t kingAttacks(int index);
 extern uint64_t king_attacks[64];
+uint64_t rookAttacks(int index, uint64_t blocked);
+
 
 #endif //MOVEGEN_H
