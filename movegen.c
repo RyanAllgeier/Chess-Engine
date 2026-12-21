@@ -140,3 +140,40 @@ uint64_t rookAttacks(int index, uint64_t blocked){
     return attacks;
 }
 
+uint64_t bishopAttacks(int index, uint64_t blocked){
+    int rank = index / 8;
+    int file = index % 8;
+    uint64_t attacks = 0;
+
+    for (int i = 1;(rank+i <= 7) && (file+i <= 7);i++){
+        int temp = (rank+i) * 8 + (file+i);
+        attacks = attacks | (1ULL << temp);
+        if (blocked & 1ULL << temp){
+            break;
+        }
+    }
+    for (int i = 1;(rank+i <= 7) && (file-i >= 0);i++){
+        int temp = (rank+i) * 8 + (file-i);
+        attacks = attacks | (1ULL << temp);
+        if (blocked & 1ULL << temp){
+            break;
+        }
+    }
+    for (int i = 1;(rank-i >= 0) && (file-i >= 0);i++){
+        int temp = (rank-i) * 8 + (file-i);
+        attacks = attacks | (1ULL << temp);
+        if (blocked & 1ULL << temp){
+            break;
+        }
+    }
+    for (int i = 1;(rank-i >= 0) && (file+i <= 7);i++){
+        int temp = (rank-i) * 8 + (file+i);
+        attacks = attacks | (1ULL << temp);
+        if (blocked & 1ULL << temp){
+            break;
+        }
+    }
+
+    assert(!(attacks & 1ULL << index));
+    return attacks;
+}
