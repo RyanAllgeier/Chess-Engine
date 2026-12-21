@@ -8,6 +8,10 @@ struct Team{
 struct Board{
     struct Team w;
     struct Team b;
+    char castle[4];
+    char en_passant;
+    int halfmove_clock;
+    int fullmove_number;
     };
 
 
@@ -110,9 +114,87 @@ void printBoard(struct Board board){
         printf("\n");
     }
 }
+struct Board clearBoard(struct Board board){
+    for (int i = 0;i<6;i++){
+        board.w.pieces[i] = 0x0000000000000000ULL;
+        board.b.pieces[i] = 0x0000000000000000ULL;
+    }
+    return board;
+}
+
+struct Board fillBoard(struct Board board, char FEN[]){
+    // Fills Board with data from FEN string
+    board = clearBoard(board);
+    int rank = 7;
+    int file = 0;
+    for (int i=0;FEN[i]!=' ';i++){
+        if (FEN[i] == '/'){
+            rank -= 1;
+            file = 0;
+            continue;
+        }
+        uint64_t pos = 1ULL << (file + rank * 8);
+
+        if (FEN[i] == 'P'){
+            board.w.pieces[0] |= pos;
+            file += 1;
+        }
+        else if (FEN[i] == 'B'){
+            board.w.pieces[1] |= pos;
+            file += 1;
+        }
+        else if (FEN[i] == 'N'){
+            board.w.pieces[2] |= pos;
+            file += 1;
+        }
+        else if (FEN[i] == 'R'){
+            board.w.pieces[3] |= pos;
+            file += 1;
+        }
+        else if (FEN[i] == 'Q'){
+            board.w.pieces[4] |= pos;
+            file += 1;
+        }
+        else if (FEN[i] == 'K'){
+            board.w.pieces[5] |= pos;
+            file += 1;
+        }
+        else if (FEN[i] == 'p'){
+            board.b.pieces[0] |= pos;
+            file += 1;
+        }
+        else if (FEN[i] == 'b'){
+            board.b.pieces[1] |= pos;
+            file += 1;
+        }
+        else if (FEN[i] == 'n'){
+            board.b.pieces[2] |= pos;
+            file += 1;
+        }
+        else if (FEN[i] == 'r'){
+            board.b.pieces[3] |= pos;
+            file += 1;
+        }
+        else if (FEN[i] == 'q'){
+            board.b.pieces[4] |= pos;
+            file += 1;
+        }
+        else if (FEN[i] == 'k'){
+            board.b.pieces[5] |= pos;
+            file += 1;
+        }
+        else{
+            int empty = FEN[i] - '0';
+            file += empty;
+        }
+    }
+    return board;
+}
 
 int main(void){
-    struct Board board = setup();
+    struct Board board;
+    char Fen[] = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+    board = fillBoard(board,Fen);
     printBoard(board);
     return 0;
 }
