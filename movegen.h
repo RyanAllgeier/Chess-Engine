@@ -11,6 +11,8 @@ extern uint64_t king_attacks[64];
 uint64_t rookAttacks(int index, uint64_t blocked);
 uint64_t bishopAttacks(int index, uint64_t blocked);
 uint64_t queenAttacks(int index, uint64_t blocked);
+extern uint64_t pawn_attacks[2][64];
+uint64_t pawnAttacks(int index, int team);
 
 
 #endif //MOVEGEN_H
