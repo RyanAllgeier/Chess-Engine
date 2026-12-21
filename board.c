@@ -1,6 +1,6 @@
 #include "board.h"
 #include <stdio.h>
-test
+
 struct Board setup(void){
     // Pieces Order: Pawns:Bishops:Knights:Rooks:Queens:King
     // Setup Function that sets array of bitboards with each pieces
