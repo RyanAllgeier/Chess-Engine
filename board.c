@@ -1,22 +1,6 @@
-#include <stdint.h> 
+#include "board.h"
 #include <stdio.h>
-
-struct Team{
-    uint64_t pieces[6];
-    };
-
-struct Board{
-    struct Team w;
-    struct Team b;
-    char turn;
-    char castle[4];
-    int en_passant;
-    int halfmove_clock;
-    int fullmove_number;
-    };
-
-
-
+test
 struct Board setup(void){
     // Pieces Order: Pawns:Bishops:Knights:Rooks:Queens:King
     // Setup Function that sets array of bitboards with each pieces
@@ -419,14 +403,3 @@ void buildFen(struct Board board, char Fen[]){
     Fen[counter] = '\0';
 }
 
-
-int main(void){
-    struct Board board;
-    //char Fen[] = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-    struct Board board2 = setup();
-    char Fen[128];
-    buildFen(board2,Fen);
-    printf("%s\n",Fen);
-
-    return 0;
-}
