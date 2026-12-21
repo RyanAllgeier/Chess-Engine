@@ -4,5 +4,7 @@
 #include <stdint.h>
 
 uint64_t knightAttacks(int index);
+extern uint64_t knight_attacks[64];
+void initAttackTables(void);
 
 #endif //MOVEGEN_H

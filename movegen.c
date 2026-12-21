@@ -1,4 +1,8 @@
 #include "movegen.h"
+#include <stdio.h>
+#include <assert.h>
+
+uint64_t knight_attacks[64];
 
 uint64_t knightAttacks(int index){
     int rank = index / 8;
@@ -37,4 +41,15 @@ uint64_t knightAttacks(int index){
         attacks = attacks | (1ULL << ((rank-2) * 8 + (file+1)));
     }
     return attacks;
+}
+
+void initAttackTables(void){
+    int total = 0;
+    for (int i = 0;i<64;i++){
+        uint64_t attacks = knightAttacks(i);
+        uint64_t store = attacks;
+        while (store) { store &= store - 1; total++; }
+        knight_attacks[i] = attacks;
+    }
+    assert(total == 336);
 }
