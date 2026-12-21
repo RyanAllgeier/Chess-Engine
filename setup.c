@@ -8,8 +8,9 @@ struct Team{
 struct Board{
     struct Team w;
     struct Team b;
+    char turn;
     char castle[4];
-    char en_passant;
+    int en_passant;
     int halfmove_clock;
     int fullmove_number;
     };
@@ -119,6 +120,13 @@ struct Board clearBoard(struct Board board){
         board.w.pieces[i] = 0x0000000000000000ULL;
         board.b.pieces[i] = 0x0000000000000000ULL;
     }
+    for (int i = 0;i<4;i++){
+        board.castle[i] = '-';
+    }
+    board.en_passant = 99;
+    board.halfmove_clock = 0;
+    board.fullmove_number = 0;
+    board.turn = '-';
     return board;
 }
 
@@ -127,67 +135,121 @@ struct Board fillBoard(struct Board board, char FEN[]){
     board = clearBoard(board);
     int rank = 7;
     int file = 0;
-    for (int i=0;FEN[i]!=' ';i++){
-        if (FEN[i] == '/'){
-            rank -= 1;
-            file = 0;
+    int struc = 0;
+    for (int i=0;FEN[i]!='\0';i++){
+        if (FEN[i] == ' '){
+            struc += 1;
             continue;
         }
-        uint64_t pos = 1ULL << (file + rank * 8);
+        if (struc == 0){
+            if (FEN[i] == '/'){
+                rank -= 1;
+                file = 0;
+                continue;
+            }
+            uint64_t pos = 1ULL << (file + rank * 8);
 
-        if (FEN[i] == 'P'){
-            board.w.pieces[0] |= pos;
-            file += 1;
+            if (FEN[i] == 'P'){
+                board.w.pieces[0] |= pos;
+                file += 1;
+            }
+            else if (FEN[i] == 'B'){
+                board.w.pieces[1] |= pos;
+                file += 1;
+            }
+            else if (FEN[i] == 'N'){
+                board.w.pieces[2] |= pos;
+                file += 1;
+            }
+            else if (FEN[i] == 'R'){
+                board.w.pieces[3] |= pos;
+                file += 1;
+            }
+            else if (FEN[i] == 'Q'){
+                board.w.pieces[4] |= pos;
+                file += 1;
+            }
+            else if (FEN[i] == 'K'){
+                board.w.pieces[5] |= pos;
+                file += 1;
+            }
+            else if (FEN[i] == 'p'){
+                board.b.pieces[0] |= pos;
+                file += 1;
+            }
+            else if (FEN[i] == 'b'){
+                board.b.pieces[1] |= pos;
+                file += 1;
+            }
+            else if (FEN[i] == 'n'){
+                board.b.pieces[2] |= pos;
+                file += 1;
+            }
+            else if (FEN[i] == 'r'){
+                board.b.pieces[3] |= pos;
+                file += 1;
+            }
+            else if (FEN[i] == 'q'){
+                board.b.pieces[4] |= pos;
+                file += 1;
+            }
+            else if (FEN[i] == 'k'){
+                board.b.pieces[5] |= pos;
+                file += 1;
+            }
+            else{
+                int empty = FEN[i] - '0';
+                file += empty;
+            }
         }
-        else if (FEN[i] == 'B'){
-            board.w.pieces[1] |= pos;
-            file += 1;
+        else if (struc == 1){
+            if (FEN[i] == 'w'){
+                // White to move
+                board.turn = 'w';
+            }
+            else if (FEN[i] == 'b'){
+                // Black to move
+                board.turn = 'b';
+            }
         }
-        else if (FEN[i] == 'N'){
-            board.w.pieces[2] |= pos;
-            file += 1;
+        else if (struc == 2){
+            if (FEN[i] == 'K'){
+                board.castle[0] = 'K';
+            }
+            else if (FEN[i] == 'Q'){
+                board.castle[1] = 'Q';
+            }
+            else if (FEN[i] == 'k'){
+                board.castle[2] = 'k';
+            }
+            else if (FEN[i] == 'q'){
+                board.castle[3] = 'q';
+            }            
         }
-        else if (FEN[i] == 'R'){
-            board.w.pieces[3] |= pos;
-            file += 1;
+        else if (struc == 3){
+            if (FEN[i] != '-'){
+                board.en_passant = (FEN[i] - 'a');
+                board.en_passant += (FEN[i+1] - '1')*8;
+                i += 1;
+            }
         }
-        else if (FEN[i] == 'Q'){
-            board.w.pieces[4] |= pos;
-            file += 1;
+        else if (struc == 4){
+            if (board.halfmove_clock > 0){
+                board.halfmove_clock *= 10;
+            }
+            board.halfmove_clock += FEN[i] - '0';
         }
-        else if (FEN[i] == 'K'){
-            board.w.pieces[5] |= pos;
-            file += 1;
-        }
-        else if (FEN[i] == 'p'){
-            board.b.pieces[0] |= pos;
-            file += 1;
-        }
-        else if (FEN[i] == 'b'){
-            board.b.pieces[1] |= pos;
-            file += 1;
-        }
-        else if (FEN[i] == 'n'){
-            board.b.pieces[2] |= pos;
-            file += 1;
-        }
-        else if (FEN[i] == 'r'){
-            board.b.pieces[3] |= pos;
-            file += 1;
-        }
-        else if (FEN[i] == 'q'){
-            board.b.pieces[4] |= pos;
-            file += 1;
-        }
-        else if (FEN[i] == 'k'){
-            board.b.pieces[5] |= pos;
-            file += 1;
-        }
-        else{
-            int empty = FEN[i] - '0';
-            file += empty;
-        }
+        else if (struc == 5){
+            if (board.fullmove_number > 0){
+                board.fullmove_number *= 10;
+            }
+            board.fullmove_number += FEN[i] - '0';
+        }        
     }
+    if (board.fullmove_number == 0){
+        board.fullmove_number = 1;
+    }
+
     return board;
 }
 
