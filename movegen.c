@@ -3,6 +3,7 @@
 #include <assert.h>
 
 uint64_t knight_attacks[64];
+uint64_t king_attacks[64];
 
 uint64_t knightAttacks(int index){
     int rank = index / 8;
@@ -44,12 +45,63 @@ uint64_t knightAttacks(int index){
 }
 
 void initAttackTables(void){
-    int total = 0;
+    int knight_total = 0;
+    int king_total = 0;
     for (int i = 0;i<64;i++){
-        uint64_t attacks = knightAttacks(i);
-        uint64_t store = attacks;
-        while (store) { store &= store - 1; total++; }
-        knight_attacks[i] = attacks;
+        uint64_t knight_attack = knightAttacks(i);
+        uint64_t knight_store = knight_attack;
+        while (knight_store) { knight_store &= knight_store - 1; knight_total++; }
+        knight_attacks[i] = knight_attack;
+
+        uint64_t king_attack = kingAttacks(i);
+        uint64_t king_store = king_attack;
+        while (king_store) { king_store &= king_store - 1; king_total++;}
+        king_attacks[i] = king_attack;
     }
-    assert(total == 336);
+    assert(knight_total == 336);
+    assert(king_total == 420);
 }
+
+uint64_t kingAttacks(int index){
+    int rank = index / 8;
+    int file = index % 8;
+
+    uint64_t attacks = 0;
+
+    //up
+    if ((rank + 1 <= 7) && (file >= 0)){
+        attacks = attacks | 1ULL << ((rank+1)*8+file);
+    }
+    //up 1 right 1
+    if ((rank + 1 <= 7) && (file + 1 <= 7)){
+        attacks = attacks | 1ULL << ((rank+1)*8+(file+1));
+    }
+    //right 1
+    if ((rank <= 7) && (file + 1 <= 7)){
+        attacks = attacks | 1ULL << ((rank)*8+(file+1));
+    }
+    //down 1 right 1
+    if ((rank - 1 >= 0) && (file + 1 <= 7)){
+        attacks = attacks | 1ULL << ((rank-1)*8+(file+1));
+    }
+    //down 1 
+    if ((rank - 1 >= 0) && (file >= 0)){
+        attacks = attacks | 1ULL << ((rank-1)*8+(file));
+    }
+    //down 1 left 1
+    if ((rank - 1 >= 0) && (file - 1 >= 0)){
+        attacks = attacks | 1ULL << ((rank-1)*8+(file-1));
+    }
+    //left 1
+    if ((rank >= 0) && (file - 1 >= 0)){
+        attacks = attacks | 1ULL << ((rank)*8+(file-1));
+    }
+    //up 1 left 1
+    if ((rank + 1 <= 7) && (file - 1 >= 0)){
+        attacks = attacks | 1ULL << ((rank+1)*8+(file-1));
+    }
+
+    return attacks;
+}
+
+
