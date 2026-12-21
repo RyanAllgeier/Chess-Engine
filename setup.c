@@ -42,6 +42,17 @@ struct Board setup(void){
     board.w = w;
     board.b = b;
 
+    board.turn = 'w';
+
+    board.castle[0] = 'K';
+    board.castle[1] = 'Q';
+    board.castle[2] = 'k';
+    board.castle[3] = 'q';
+
+    board.en_passant = 99;
+    board.halfmove_clock = 0;
+    board.fullmove_number = 1;
+
     return board;
 }
 
@@ -116,6 +127,7 @@ void printBoard(struct Board board){
     }
 }
 struct Board clearBoard(struct Board board){
+    // RESETS ALL VALUES IN BOARD TO DEFAULT/0
     for (int i = 0;i<6;i++){
         board.w.pieces[i] = 0x0000000000000000ULL;
         board.b.pieces[i] = 0x0000000000000000ULL;
@@ -252,11 +264,169 @@ struct Board fillBoard(struct Board board, char FEN[]){
 
     return board;
 }
+int fenDigits(char Fen[], int counter, int number){
+    if (number == 0){
+        Fen[counter] = '0';
+        counter += 1;
+        return counter;
+    }
+    int digits = 0;
+    int temp = number;
+    for (int i = 0; temp > 0; i++){
+        digits += 1;
+        temp = temp/10;
+    }
+    for (int i = digits; i > 0; i--){
+        char remainder = number % 10 + '0';
+        Fen[counter+i-1] = remainder;
+        number = number / 10;
+    }
+    counter += digits;
+    return counter;
+}
+
+void buildFen(struct Board board, char Fen[]){
+    uint64_t white = combineTeam(board.w);
+    uint64_t black = combineTeam(board.b);
+    uint64_t combined = white | black;
+    int counter = 0;
+    char spaces = '0';
+    for(int i=7;i>=0;i--){
+        if (counter != 0){
+            Fen[counter] = '/';
+            counter += 1;
+        }
+        for (int j=0;j<8;j++){
+            int index = j + i * 8;
+            uint64_t shifted = combined >> index;
+            if (shifted & 1ULL){
+                // PIECE IN PLACE
+                if (spaces > '0'){
+                    Fen[counter] = spaces;
+                    spaces = '0';
+                    counter += 1;
+                }
+                if ((board.w.pieces[0] >> index) & 1ULL){
+                    Fen[counter] = 'P';
+                    counter += 1;
+                }
+                else if ((board.w.pieces[1] >> index) & 1ULL){
+                    Fen[counter] = 'B';
+                    counter += 1;
+                }
+                else if ((board.w.pieces[2] >> index) & 1ULL){
+                    Fen[counter] = 'N';
+                    counter += 1;
+                }
+                else if ((board.w.pieces[3] >> index) & 1ULL){
+                    Fen[counter] = 'R';
+                    counter += 1;
+                }
+                else if ((board.w.pieces[4] >> index) & 1ULL){
+                    Fen[counter] = 'Q';
+                    counter += 1;
+                }
+                else if ((board.w.pieces[5] >> index) & 1ULL){
+                    Fen[counter] = 'K';
+                    counter += 1;
+                }
+                else if ((board.b.pieces[0] >> index) & 1ULL){
+                    Fen[counter] = 'p';
+                    counter += 1;
+                }
+                else if ((board.b.pieces[1] >> index) & 1ULL){
+                    Fen[counter] = 'b';
+                    counter += 1;
+                }
+                else if ((board.b.pieces[2] >> index) & 1ULL){
+                    Fen[counter] = 'n';
+                    counter += 1;
+                }
+                else if ((board.b.pieces[3] >> index) & 1ULL){
+                    Fen[counter] = 'r';
+                    counter += 1;
+                }
+                else if ((board.b.pieces[4] >> index) & 1ULL){
+                    Fen[counter] = 'q';
+                    counter += 1;
+                }
+                else if ((board.b.pieces[5] >> index) & 1ULL){
+                    Fen[counter] = 'k';
+                    counter += 1;
+                }
+            }
+            else{
+                spaces += 1;
+            }
+        }
+        // After Rank
+        if (spaces > '0'){
+            Fen[counter] = spaces;
+            spaces = '0';
+            counter += 1;
+        }
+        
+    }
+
+    Fen[counter] = ' ';
+    counter += 1;
+
+    Fen[counter] = board.turn;
+    counter += 1;
+
+    Fen[counter] = ' ';
+    counter += 1;
+    int passed = 0;
+    for (int i = 0;i<4;i++){
+        if (board.castle[i] != '-'){
+            Fen[counter] = board.castle[i];
+            counter += 1;
+        }
+        else{
+            passed += 1;
+        }
+    }
+    if (passed == 4){
+        Fen[counter] = '-';
+        counter += 1;
+    }
+
+    Fen[counter] = ' ';
+    counter += 1;
+
+    if (board.en_passant == 99){
+        Fen[counter] = '-';
+        counter += 1;
+    }
+    else{
+        char enpassant_letter = (board.en_passant % 8) + 'a';
+        char enpassant_num = (board.en_passant / 8) + '1';
+        Fen[counter] = enpassant_letter;
+        counter += 1;
+        Fen[counter] = enpassant_num;
+        counter += 1;
+    }
+
+    Fen[counter] = ' ';
+    counter += 1;
+
+    counter = fenDigits(Fen,counter,board.halfmove_clock);
+
+    Fen[counter] = ' ';
+    counter += 1;
+
+    counter = fenDigits(Fen,counter,board.fullmove_number);
+    Fen[counter] = '\0';
+}
+
 
 int main(void){
     struct Board board;
-    char Fen[] = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-    board = fillBoard(board,Fen);
-    printBoard(board);
+    //char Fen[] = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+    struct Board board2 = setup();
+    char Fen[128];
+    buildFen(board2,Fen);
+    printf("%s\n",Fen);
+
     return 0;
 }
