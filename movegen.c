@@ -384,3 +384,62 @@ void generateQueenMoves(struct Board board, struct MoveList *list){
         }
     }
 }
+
+void generatePawnMoves(struct Board board, struct MoveList *list){
+    uint64_t pawns = 0;
+    uint64_t blocked = combineTeam(board.w) | combineTeam(board.b);
+    int direction = 0;
+    int starting_rank = 0;
+    if (board.turn == 'w'){
+        pawns = board.w.pieces[0];
+        direction = 8;
+        starting_rank = 1;
+    }
+    else if (board.turn == 'b'){
+        pawns = board.b.pieces[0];
+        direction = -8;
+        starting_rank = 6;
+    }
+    //single push
+    for (int i = 0; i < 64; i++){
+        if ((pawns >> i) & 1ULL){
+            if ((i+direction >= 0) && (i+direction <64)){
+                int rank = (i + direction) / 8;
+                if (!((blocked >> (i + direction)) & 1ULL)){
+                    if ((rank == 0) | (rank == 7)){
+                        for (int j = 1; j < 5; j++){
+                            addMove(list,i,i+direction,j);
+                        }
+                }   
+                    else{
+                        addMove(list,i,i+direction,0);
+                    }
+                }
+            }
+        }
+    }
+
+    //double push
+    for (int i = 0; i < 64; i++){
+        if ((pawns >> i) & 1ULL){
+            int rank = i / 8;
+            if (rank == starting_rank){
+                if (!((blocked >> (i+direction) & 1ULL))){
+                    if (!((blocked >> (i+direction+direction) & 1ULL))){
+                        addMove(list,i,i+direction+direction,0);
+                    }
+                }
+            }
+        }
+    }
+
+}
+
+void allMoves(struct Board board, struct MoveList *list){
+    generatePawnMoves(board,list);
+    generateBishopMoves(board,list);
+    generateKnightMoves(board,list);
+    generateRookMoves(board,list);
+    generateQueenMoves(board,list);
+    generateKingMoves(board,list);
+}

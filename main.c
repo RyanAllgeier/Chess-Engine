@@ -4,8 +4,11 @@
 
 int main(void){
     //char Fen[] = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-    struct Board board2 = setup();
+    struct Board board = setup();
+    struct MoveList list;
+    list.count = 0;
     initAttackTables();
-    printBitBoard(rookAttacks(28,board2.w.pieces[0]));
+    allMoves(board,&list);
+    printf("%d\n",list.count);
     return 0;
 }
