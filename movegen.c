@@ -390,15 +390,21 @@ void generatePawnMoves(struct Board board, struct MoveList *list){
     uint64_t blocked = combineTeam(board.w) | combineTeam(board.b);
     int direction = 0;
     int starting_rank = 0;
+    int team = -1;
+    uint64_t enemies = 0;
     if (board.turn == 'w'){
         pawns = board.w.pieces[0];
         direction = 8;
         starting_rank = 1;
+        enemies = combineTeam(board.b);
+        team = 0;
     }
     else if (board.turn == 'b'){
         pawns = board.b.pieces[0];
         direction = -8;
         starting_rank = 6;
+        enemies = combineTeam(board.w);
+        team = 1;
     }
     //single push
     for (int i = 0; i < 64; i++){
@@ -432,6 +438,34 @@ void generatePawnMoves(struct Board board, struct MoveList *list){
             }
         }
     }
+
+    //captures
+    for (int i = 0; i < 64; i++){
+        if ((pawns >> i) & 1ULL){
+            uint64_t possible_attacks = pawn_attacks[team][i];
+            if (board.en_passant != 99){
+                if ((possible_attacks >> board.en_passant) & 1ULL){
+                    addMove(list,i,board.en_passant,0);
+                }
+            }
+            possible_attacks &= enemies;
+            for (int j = 0; j < 64; j++){
+                if ((possible_attacks >> j) & 1ULL){
+                    int rank = j / 8;
+                    if ((rank==0) || (rank==7)){
+                        for (int k = 1; k < 5; k++){
+                            addMove(list,i,j,k);
+                        }
+                    }
+                    else{
+                        addMove(list,i,j,0);
+                    }
+                    
+                }
+            }
+        }
+    }
+    
 
 }
 
