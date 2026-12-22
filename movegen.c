@@ -340,3 +340,47 @@ void generateRookMoves(struct Board board, struct MoveList *list){
         }
     }
 }
+
+void generateBishopMoves(struct Board board, struct MoveList *list){
+
+    uint64_t bishop = 0;
+    uint64_t allies = 0;
+    uint64_t blocked = combineTeam(board.w) | combineTeam(board.b);
+    if (board.turn == 'w'){
+        bishop = board.w.pieces[1];
+        allies = combineTeam(board.w);
+    }
+    else if (board.turn == 'b'){
+        bishop = board.b.pieces[1];
+        allies = combineTeam(board.b);
+    }
+    for (int i = 0; i<64; i++){
+        if ((bishop >> i) & 1ULL){
+            uint64_t possible_attacks = bishopAttacks(i,blocked);
+            possible_attacks = possible_attacks & ~(allies);
+            makeMovesForTargets(list,i,possible_attacks);
+        }
+    }
+}
+
+void generateQueenMoves(struct Board board, struct MoveList *list){
+
+    uint64_t queen = 0;
+    uint64_t allies = 0;
+    uint64_t blocked = combineTeam(board.w) | combineTeam(board.b);
+    if (board.turn == 'w'){
+        queen = board.w.pieces[4];
+        allies = combineTeam(board.w);
+    }
+    else if (board.turn == 'b'){
+        queen = board.b.pieces[4];
+        allies = combineTeam(board.b);
+    }
+    for (int i = 0; i<64; i++){
+        if ((queen >> i) & 1ULL){
+            uint64_t possible_attacks = queenAttacks(i,blocked);
+            possible_attacks = possible_attacks & ~(allies);
+            makeMovesForTargets(list,i,possible_attacks);
+        }
+    }
+}

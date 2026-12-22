@@ -33,5 +33,7 @@ void generateKnightMoves(struct Board board, struct MoveList *list);
 void generateKingMoves(struct Board board, struct MoveList *list);
 void makeMovesForTargets(struct MoveList *list, int start, uint64_t targets);
 void generateRookMoves(struct Board board, struct MoveList *list);
+void generateBishopMoves(struct Board board, struct MoveList *list);
+void generateQueenMoves(struct Board board, struct MoveList *list);
 
 #endif //MOVEGEN_H
