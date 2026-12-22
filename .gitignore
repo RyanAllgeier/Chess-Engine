@@ -1,0 +1,5 @@
+chess
+board
+board_san
+*.o
+.vscode/
