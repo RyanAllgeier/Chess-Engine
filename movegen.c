@@ -467,115 +467,6 @@ void generatePawnMoves(struct Board board, struct MoveList *list){
         }
     }
 }
-
-void allMoves(struct Board board, struct MoveList *list){
-    generatePawnMoves(board,list);
-    generateBishopMoves(board,list);
-    generateKnightMoves(board,list);
-    generateRookMoves(board,list);
-    generateQueenMoves(board,list);
-    generateKingMoves(board,list);
-}
-
-struct Board makeMove(struct Board board, struct Move move){
-    int starting_piece_type = -1;
-    int enemy_piece_type = -1;
-    if (board.turn == 'w'){
-        for (int i = 0; i < 6; i++){
-            if ((board.w.pieces[i] >> move.start) & 1ULL){
-                starting_piece_type = i;
-                break;
-            }
-        }
-        assert(starting_piece_type != -1);
-        board.w.pieces[starting_piece_type] &= ~(1ULL << move.start);
-        if (move.promotion == 0){
-            board.w.pieces[starting_piece_type] |= (1ULL << move.end);
-        }
-        else{
-            board.w.pieces[move.promotion] |= (1ULL << move.end);
-        }
-
-        uint64_t enemy = combineTeam(board.b);
-        if ((enemy >> move.end) & 1ULL) {
-            for (int i = 0; i < 6; i++){
-                if ((board.b.pieces[i] >> move.end) & 1ULL){
-                    enemy_piece_type = i;
-                }
-            }
-            assert(enemy_piece_type != -1);
-            board.b.pieces[enemy_piece_type] &= ~(1ULL << move.end);
-        }
-        if (board.en_passant != 99){
-            if (starting_piece_type == 0){
-                if (board.en_passant == move.end){
-                    board.b.pieces[0] &= ~(1ULL << (move.end - 8));
-                }
-            }
-        }
-        if ((move.end - move.start) == 16){
-            if (starting_piece_type == 0){
-                board.en_passant = move.end - 8;
-            }
-            else{
-                board.en_passant = 99;
-            }
-        }
-        else{
-            board.en_passant = 99;
-        }
-        board.turn = 'b';
-    }
-    else if (board.turn == 'b'){
-        for (int i = 0; i < 6; i++){
-            if ((board.b.pieces[i] >> move.start) & 1ULL){
-                starting_piece_type = i;
-                break;
-            }
-        }
-        assert(starting_piece_type != -1);
-        board.b.pieces[starting_piece_type] &= ~(1ULL << move.start);
-        if (move.promotion == 0){
-            board.b.pieces[starting_piece_type] |= (1ULL << move.end);
-        }
-        else{
-            board.b.pieces[move.promotion] |= (1ULL << move.end);
-        }
-
-        uint64_t enemy = combineTeam(board.w);
-        if ((enemy >> move.end) & 1ULL) {
-            for (int i = 0; i < 6; i++){
-                if ((board.w.pieces[i] >> move.end) & 1ULL){
-                    enemy_piece_type = i;
-                }
-            }
-            assert(enemy_piece_type != -1);
-            board.w.pieces[enemy_piece_type] &= ~(1ULL << move.end);
-        }
-        if (board.en_passant != 99){
-            if (starting_piece_type == 0){
-                if (board.en_passant == move.end){
-                    board.w.pieces[0] &= ~(1ULL << (move.end + 8));
-                }
-            }
-        }
-        if ((move.end - move.start) == -16){
-            if (starting_piece_type == 0){
-                board.en_passant = move.end + 8;
-            }
-            else{
-                board.en_passant = 99;
-            }
-        }
-        else{
-            board.en_passant = 99;
-        }
-        board.turn = 'w';
-    }
-
-    return board;
-}
-
 bool attackable(struct Board board, int index, int color){
     //Color == attacking color
 
@@ -634,6 +525,242 @@ bool attackable(struct Board board, int index, int color){
     return false;
 }
 
+void generateCastleMoves(struct Board board, struct MoveList *list){
+    uint64_t full_board = combineTeam(board.w) | combineTeam(board.b);
+    if (board.turn == 'w'){
+        if (board.castle[0] == 'K'){
+            //empty spots
+            if ((!((full_board >> 5) & 1ULL)) && (!((full_board >> 6) & 1ULL))){
+                //rook still there
+                if ((board.w.pieces[3] >> 7) & 1ULL){
+                    //doesnt pass through attackable squares
+                    if (!(attackable(board,4,1)) && !(attackable(board,5,1)) && !(attackable(board,6,1))){
+                        addMove(list,4,6,0); //kings move
+                }
+            }
+        }
+    }
+        if (board.castle[1] == 'Q'){
+            //empty spots
+            if ((!((full_board >> 1) & 1ULL)) && (!((full_board >> 2) & 1ULL)) && (!((full_board >> 3) & 1ULL))){
+                //rook still there
+                if ((board.w.pieces[3] >> 0) & 1ULL){
+                    //doesnt pass through attackable squares
+                    if (!(attackable(board,2,1)) && !(attackable(board,3,1)) && !(attackable(board,4,1))){
+                        addMove(list,4,2,0); //kings move
+                }
+            }
+        }
+    }
+        }    
+    if (board.turn == 'b'){
+        if (board.castle[2] == 'k'){
+            //empty spots
+            if ((!((full_board >> 62) & 1ULL)) && (!((full_board >> 61) & 1ULL))){
+                //rook still there
+                if ((board.b.pieces[3] >> 63) & 1ULL){
+                    //doesnt pass through attackable squares
+                    if (!(attackable(board,62,0)) && !(attackable(board,61,0)) && !(attackable(board,60,0))){
+                        addMove(list,60,62,0);
+                }
+            }
+        }
+    }
+        
+        if (board.castle[3] == 'q'){
+            //empty spots
+            if ((!((full_board >> 59) & 1ULL)) && (!((full_board >> 58) & 1ULL)) && (!((full_board >> 57) & 1ULL))){
+                //rook still there
+                if ((board.b.pieces[3] >> 56) & 1ULL){
+                    //doesnt pass through attackable squares
+                    if (!(attackable(board,60,0)) && !(attackable(board,59,0)) && !(attackable(board,58,0))){
+                        addMove(list,60,58,0);
+                }
+            }
+        }
+    }
+}
+}
+
+void allMoves(struct Board board, struct MoveList *list){
+    generatePawnMoves(board,list);
+    generateBishopMoves(board,list);
+    generateKnightMoves(board,list);
+    generateRookMoves(board,list);
+    generateQueenMoves(board,list);
+    generateKingMoves(board,list);
+    generateCastleMoves(board,list);
+}
+
+struct Board makeMove(struct Board board, struct Move move){
+    int starting_piece_type = -1;
+    int enemy_piece_type = -1;
+    if (board.turn == 'w'){
+        for (int i = 0; i < 6; i++){
+            if ((board.w.pieces[i] >> move.start) & 1ULL){
+                starting_piece_type = i;
+                break;
+            }
+        }
+        assert(starting_piece_type != -1);
+        board.w.pieces[starting_piece_type] &= ~(1ULL << move.start);
+        if (move.promotion == 0){
+            board.w.pieces[starting_piece_type] |= (1ULL << move.end);
+        }
+        else{
+            board.w.pieces[move.promotion] |= (1ULL << move.end);
+        }
+
+        uint64_t enemy = combineTeam(board.b);
+        if ((enemy >> move.end) & 1ULL) {
+            for (int i = 0; i < 6; i++){
+                if ((board.b.pieces[i] >> move.end) & 1ULL){
+                    enemy_piece_type = i;
+                }
+            }
+            assert(enemy_piece_type != -1);
+            if (enemy_piece_type == 3){
+                if (move.end == 63){
+                    board.castle[2] = '-';
+                }
+                else if(move.end == 56){
+                    board.castle[3] = '-';
+                }
+            }
+            board.b.pieces[enemy_piece_type] &= ~(1ULL << move.end);
+        }
+        if (board.en_passant != 99){
+            if (starting_piece_type == 0){
+                if (board.en_passant == move.end){
+                    board.b.pieces[0] &= ~(1ULL << (move.end - 8));
+                }
+            }
+        }
+        if ((move.end - move.start) == 16){
+            if (starting_piece_type == 0){
+                board.en_passant = move.end - 8;
+            }
+            else{
+                board.en_passant = 99;
+            }
+        }
+        else{
+            board.en_passant = 99;
+        }
+        if (starting_piece_type == 5){
+            if ((move.start - move.end) == 2){
+                board.w.pieces[3] &= ~(1ULL << 0);
+                board.w.pieces[3] |= (1ULL << 3);
+                board.castle[1] = '-';
+                board.castle[0] = '-';
+            }
+            else if((move.start - move.end) == -2){
+                board.w.pieces[3] &= ~(1ULL << 7);
+                board.w.pieces[3] |= (1ULL << 5);
+                board.castle[0] = '-';
+                board.castle[1] = '-';
+            }
+            else{
+                board.castle[0] = '-';
+                board.castle[1] = '-';
+            }
+        }
+        if (starting_piece_type == 3){
+            if (move.start == 0){
+                board.castle[1] = '-';
+            }
+            else if (move.start == 7){
+                board.castle[0] = '-';
+            }
+        }
+        board.turn = 'b';
+    }
+    else if (board.turn == 'b'){
+        for (int i = 0; i < 6; i++){
+            if ((board.b.pieces[i] >> move.start) & 1ULL){
+                starting_piece_type = i;
+                break;
+            }
+        }
+        assert(starting_piece_type != -1);
+        board.b.pieces[starting_piece_type] &= ~(1ULL << move.start);
+        if (move.promotion == 0){
+            board.b.pieces[starting_piece_type] |= (1ULL << move.end);
+        }
+        else{
+            board.b.pieces[move.promotion] |= (1ULL << move.end);
+        }
+
+        uint64_t enemy = combineTeam(board.w);
+        if ((enemy >> move.end) & 1ULL) {
+            for (int i = 0; i < 6; i++){
+                if ((board.w.pieces[i] >> move.end) & 1ULL){
+                    enemy_piece_type = i;
+                }
+            }
+            assert(enemy_piece_type != -1);
+            if (enemy_piece_type == 3){
+                if (move.end == 0){
+                    board.castle[1] = '-';
+                }
+                else if(move.end == 7){
+                    board.castle[0] = '-';
+                }
+            }
+            board.w.pieces[enemy_piece_type] &= ~(1ULL << move.end);
+        }
+        if (board.en_passant != 99){
+            if (starting_piece_type == 0){
+                if (board.en_passant == move.end){
+                    board.w.pieces[0] &= ~(1ULL << (move.end + 8));
+                }
+            }
+        }
+        if ((move.end - move.start) == -16){
+            if (starting_piece_type == 0){
+                board.en_passant = move.end + 8;
+            }
+            else{
+                board.en_passant = 99;
+            }
+        }
+        else{
+            board.en_passant = 99;
+        }
+        if (starting_piece_type == 5){
+            if ((move.start - move.end) == 2){
+                //move rook from 56 to 59
+                board.b.pieces[3] &= ~(1ULL << 56);
+                board.b.pieces[3] |= (1ULL << 59);
+                board.castle[3] = '-';
+                board.castle[2] = '-';
+            }
+            else if((move.start - move.end) == -2){
+                board.b.pieces[3] &= ~(1ULL << 63);
+                board.b.pieces[3] |= (1ULL << 61);
+                board.castle[2] = '-';
+                board.castle[3] = '-';
+            }
+            else{
+                board.castle[2] = '-';
+                board.castle[3] = '-';
+            }
+        }
+        if (starting_piece_type == 3){
+            if (move.start == 63){
+                board.castle[2] = '-';
+            }
+            else if (move.start == 56){
+                board.castle[3] = '-';
+            }
+        }
+
+        board.turn = 'w';
+    }
+
+    return board;
+}
+
 uint64_t perft(int depth, struct Board board){
     if (depth == 0) {
         return 1;
@@ -664,3 +791,4 @@ uint64_t perft(int depth, struct Board board){
     }
     return total;
 }
+
