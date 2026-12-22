@@ -1,6 +1,7 @@
 #include "movegen.h"
 #include <stdio.h>
 #include <assert.h>
+#include "board.h" 
 
 uint64_t knight_attacks[64];
 uint64_t king_attacks[64];
@@ -225,4 +226,80 @@ void initAttackTables(void){
     assert(knight_total == 336);
     assert(king_total == 420);
     assert(pawn_total == 196);
+}
+
+void indexToPosition(int index, char output[2]){
+    char letter = index % 8 + 'a';
+    char number = index / 8 + '1';
+    output[0] = letter;
+    output[1] = number;
+}
+
+void moveToText(int start, int end, char output[6]){
+    char start_pos[2];
+    indexToPosition(start,start_pos);
+    char end_pos[2];
+    indexToPosition(end,end_pos);
+    output[0] = start_pos[0];
+    output[1] = start_pos[1];
+    output[2] = end_pos[0];
+    output[3] = end_pos[1];
+    output[4] = '\0';
+}  
+
+void printMoveFromIndex(int start, int end){
+    char print[6];
+    moveToText(start,end,print);
+    printf("%s\n",print);
+}
+
+void printMove(struct Move move){
+    printMoveFromIndex(move.start,move.end);
+}
+
+void addMove(struct MoveList *list, int start, int end, int promotion){
+    assert(list->count < 256);
+    struct Move move;
+    move.start = start;
+    move.end = end;
+    move.promotion = promotion;
+    list->moves[list->count] = move;
+    list->count += 1;
+}
+
+void generateKnightMoves(struct Board board, struct MoveList *list){
+    if (board.turn == 'w'){
+        uint64_t knights = board.w.pieces[2];
+        uint64_t allies = combineTeam(board.w);
+        for (int i = 0;i<64;i++){
+            if((knights >> i) & 1ULL){
+                uint64_t possible_attacks = knight_attacks[i];
+                possible_attacks = possible_attacks & ~(allies);
+                for (int j = 0; j<64;j++){
+                    if ((possible_attacks >> j) & 1ULL){
+                        addMove(&list,i,j,0);
+                    }
+                }
+            }
+        }
+    }
+    else if (board.turn == 'b'){
+        uint64_t knights = board.b.pieces[2];
+        uint64_t allies = combineTeam(board.b);
+        for (int i = 0;i<64;i++){
+            if((knights >> i) & 1ULL){
+                uint64_t possible_attacks = knight_attacks[i];
+                possible_attacks = possible_attacks & ~(allies);
+                for (int j = 0; j<64;j++){
+                    if ((possible_attacks >> j) & 1ULL){
+                        addMove(list,i,j,0);
+                    }
+                }
+            }
+        }
+    }
+}
+
+void generateKingMoves(struct Board board, struct MoveList *list){
+    
 }

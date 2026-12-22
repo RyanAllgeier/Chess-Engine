@@ -3,6 +3,17 @@
 
 #include <stdint.h>
 
+struct Move{
+    int start; //start index
+    int end; //ending index
+    int promotion; //to signal what a pawn turns into
+};
+
+struct MoveList{
+    struct Move moves[256]; 
+    int count; 
+};
+
 uint64_t knightAttacks(int index);
 extern uint64_t knight_attacks[64];
 void initAttackTables(void);
@@ -13,6 +24,12 @@ uint64_t bishopAttacks(int index, uint64_t blocked);
 uint64_t queenAttacks(int index, uint64_t blocked);
 extern uint64_t pawn_attacks[2][64];
 uint64_t pawnAttacks(int index, int team);
-
+void indexToPosition(int index, char output[2]);
+void moveToText(int start, int end, char output[4]);
+void printMoveFromIndex(int start, int end);
+void printMove(struct Move move);
+void addMove(struct MoveList *list, int start, int end, int promotion);
+void generateKnightMoves(struct Board board, struct MoveList *list); 
+void generateKingMoves(struct Board board, struct Movelist *list);
 
 #endif //MOVEGEN_H
