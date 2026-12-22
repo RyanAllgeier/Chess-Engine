@@ -8,6 +8,7 @@ uint64_t knight_attacks[64];
 uint64_t king_attacks[64];
 uint64_t pawn_attacks[2][64];
 
+
 uint64_t knightAttacks(int index){
     int rank = index / 8;
     int file = index % 8;
@@ -576,7 +577,9 @@ struct Board makeMove(struct Board board, struct Move move){
 }
 
 bool attackable(struct Board board, int index, int color){
-    
+    //Color == attacking color
+
+
     int opponent = -1;
     uint64_t blocked = combineTeam(board.w) | combineTeam(board.b);
 
@@ -629,4 +632,35 @@ bool attackable(struct Board board, int index, int color){
         }
     }
     return false;
+}
+
+uint64_t perft(int depth, struct Board board){
+    if (depth == 0) {
+        return 1;
+    }
+    uint64_t total = 0;
+    struct MoveList list;
+    list.count = 0;
+    allMoves(board,&list);
+    for (int i = 0; i < list.count; i++){
+        struct Board new_board = makeMove(board,list.moves[i]);
+        int enemy = -1;
+        struct Team team;
+        if (new_board.turn == 'w'){
+            enemy = 0;
+            team = new_board.b;
+        }
+        else if (new_board.turn == 'b'){
+            enemy = 1;
+            team = new_board.w;
+        }
+        assert(enemy != -1);
+        int king = __builtin_ctzll(team.pieces[5]);
+
+
+        if (!(attackable(new_board,king,enemy))){
+            total += perft(depth-1,new_board);
+        }
+    }
+    return total;
 }

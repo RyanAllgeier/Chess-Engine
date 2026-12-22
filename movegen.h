@@ -39,6 +39,7 @@ void generatePawnMoves(struct Board board, struct MoveList *list);
 void allMoves(struct Board board, struct MoveList *list);
 struct Board makeMove(struct Board board, struct Move move);
 bool attackable(struct Board board, int index, int color);
+uint64_t perft(int depth, struct Board board);
 
 
 #endif //MOVEGEN_H

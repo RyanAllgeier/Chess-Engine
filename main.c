@@ -13,7 +13,7 @@ int main(void){
     move.end = 20;
     move.promotion = 0;
     
-    board = makeMove(board,move);
-    printBoard(board);
+
+    printf("%ld\n",perft(5,board));
     return 0;
 }
