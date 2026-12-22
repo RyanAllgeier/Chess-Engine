@@ -38,5 +38,7 @@ void generateQueenMoves(struct Board board, struct MoveList *list);
 void generatePawnMoves(struct Board board, struct MoveList *list);
 void allMoves(struct Board board, struct MoveList *list);
 struct Board makeMove(struct Board board, struct Move move);
+bool attackable(struct Board board, int index, int color);
+
 
 #endif //MOVEGEN_H

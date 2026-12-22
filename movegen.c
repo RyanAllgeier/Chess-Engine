@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <assert.h>
 #include "board.h" 
+#include <stdbool.h>
 
 uint64_t knight_attacks[64];
 uint64_t king_attacks[64];
@@ -485,8 +486,14 @@ struct Board makeMove(struct Board board, struct Move move){
                 break;
             }
         }
+        assert(starting_piece_type != -1);
         board.w.pieces[starting_piece_type] &= ~(1ULL << move.start);
-        board.w.pieces[starting_piece_type] |= (1ULL << move.end);
+        if (move.promotion == 0){
+            board.w.pieces[starting_piece_type] |= (1ULL << move.end);
+        }
+        else{
+            board.w.pieces[move.promotion] |= (1ULL << move.end);
+        }
 
         uint64_t enemy = combineTeam(board.b);
         if ((enemy >> move.end) & 1ULL) {
@@ -495,7 +502,26 @@ struct Board makeMove(struct Board board, struct Move move){
                     enemy_piece_type = i;
                 }
             }
+            assert(enemy_piece_type != -1);
             board.b.pieces[enemy_piece_type] &= ~(1ULL << move.end);
+        }
+        if (board.en_passant != 99){
+            if (starting_piece_type == 0){
+                if (board.en_passant == move.end){
+                    board.b.pieces[0] &= ~(1ULL << (move.end - 8));
+                }
+            }
+        }
+        if ((move.end - move.start) == 16){
+            if (starting_piece_type == 0){
+                board.en_passant = move.end - 8;
+            }
+            else{
+                board.en_passant = 99;
+            }
+        }
+        else{
+            board.en_passant = 99;
         }
         board.turn = 'b';
     }
@@ -506,8 +532,14 @@ struct Board makeMove(struct Board board, struct Move move){
                 break;
             }
         }
+        assert(starting_piece_type != -1);
         board.b.pieces[starting_piece_type] &= ~(1ULL << move.start);
-        board.b.pieces[starting_piece_type] |= (1ULL << move.end);
+        if (move.promotion == 0){
+            board.b.pieces[starting_piece_type] |= (1ULL << move.end);
+        }
+        else{
+            board.b.pieces[move.promotion] |= (1ULL << move.end);
+        }
 
         uint64_t enemy = combineTeam(board.w);
         if ((enemy >> move.end) & 1ULL) {
@@ -516,10 +548,85 @@ struct Board makeMove(struct Board board, struct Move move){
                     enemy_piece_type = i;
                 }
             }
+            assert(enemy_piece_type != -1);
             board.w.pieces[enemy_piece_type] &= ~(1ULL << move.end);
+        }
+        if (board.en_passant != 99){
+            if (starting_piece_type == 0){
+                if (board.en_passant == move.end){
+                    board.w.pieces[0] &= ~(1ULL << (move.end + 8));
+                }
+            }
+        }
+        if ((move.end - move.start) == -16){
+            if (starting_piece_type == 0){
+                board.en_passant = move.end + 8;
+            }
+            else{
+                board.en_passant = 99;
+            }
+        }
+        else{
+            board.en_passant = 99;
         }
         board.turn = 'w';
     }
 
     return board;
+}
+
+bool attackable(struct Board board, int index, int color){
+    
+    int opponent = -1;
+    uint64_t blocked = combineTeam(board.w) | combineTeam(board.b);
+
+    struct Team team;
+    if (color == 0){
+        opponent = 1;
+        team = board.w;
+    }
+    else if (color == 1){
+        opponent = 0;
+        team = board.b;
+    }
+    assert(opponent != -1);
+    
+    uint64_t pawns = pawnAttacks(index,opponent);
+    for (int i = 0; i < 64; i++){
+        if (((pawns >> i) & 1ULL) && ((team.pieces[0] >> i) & 1ULL)){
+            return true;
+        }
+    }
+   
+    uint64_t bishops = bishopAttacks(index,blocked);
+    for (int i = 0; i < 64; i++){
+        if (((bishops >> i) & 1ULL) && ((team.pieces[1] >> i) & 1ULL)){
+            return true;
+        }
+    }
+    uint64_t knights = knightAttacks(index);
+    for (int i = 0; i < 64; i++){
+        if (((knights >> i) & 1ULL) && ((team.pieces[2] >> i) & 1ULL)){
+            return true;
+        }
+    }
+    uint64_t rooks = rookAttacks(index,blocked);
+    for (int i = 0; i < 64; i++){
+        if (((rooks >> i) & 1ULL) && ((team.pieces[3] >> i) & 1ULL)){
+            return true;
+        }
+    }
+    uint64_t queen = queenAttacks(index,blocked);
+    for (int i = 0; i < 64; i++){
+        if (((queen >> i) & 1ULL) && ((team.pieces[4] >> i) & 1ULL)){
+            return true;
+        }
+    }
+    uint64_t king = kingAttacks(index);
+    for (int i = 0; i < 64; i++){
+        if (((king >> i) & 1ULL) && ((team.pieces[5] >> i) & 1ULL)){
+            return true;
+        }
+    }
+    return false;
 }
