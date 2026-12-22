@@ -460,13 +460,10 @@ void generatePawnMoves(struct Board board, struct MoveList *list){
                     else{
                         addMove(list,i,j,0);
                     }
-                    
                 }
             }
         }
     }
-    
-
 }
 
 void allMoves(struct Board board, struct MoveList *list){
@@ -476,4 +473,53 @@ void allMoves(struct Board board, struct MoveList *list){
     generateRookMoves(board,list);
     generateQueenMoves(board,list);
     generateKingMoves(board,list);
+}
+
+struct Board makeMove(struct Board board, struct Move move){
+    int starting_piece_type = -1;
+    int enemy_piece_type = -1;
+    if (board.turn == 'w'){
+        for (int i = 0; i < 6; i++){
+            if ((board.w.pieces[i] >> move.start) & 1ULL){
+                starting_piece_type = i;
+                break;
+            }
+        }
+        board.w.pieces[starting_piece_type] &= ~(1ULL << move.start);
+        board.w.pieces[starting_piece_type] |= (1ULL << move.end);
+
+        uint64_t enemy = combineTeam(board.b);
+        if ((enemy >> move.end) & 1ULL) {
+            for (int i = 0; i < 6; i++){
+                if ((board.b.pieces[i] >> move.end) & 1ULL){
+                    enemy_piece_type = i;
+                }
+            }
+            board.b.pieces[enemy_piece_type] &= ~(1ULL << move.end);
+        }
+        board.turn = 'b';
+    }
+    else if (board.turn == 'b'){
+        for (int i = 0; i < 6; i++){
+            if ((board.b.pieces[i] >> move.start) & 1ULL){
+                starting_piece_type = i;
+                break;
+            }
+        }
+        board.b.pieces[starting_piece_type] &= ~(1ULL << move.start);
+        board.b.pieces[starting_piece_type] |= (1ULL << move.end);
+
+        uint64_t enemy = combineTeam(board.w);
+        if ((enemy >> move.end) & 1ULL) {
+            for (int i = 0; i < 6; i++){
+                if ((board.w.pieces[i] >> move.end) & 1ULL){
+                    enemy_piece_type = i;
+                }
+            }
+            board.w.pieces[enemy_piece_type] &= ~(1ULL << move.end);
+        }
+        board.turn = 'w';
+    }
+
+    return board;
 }

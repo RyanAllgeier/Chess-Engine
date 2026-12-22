@@ -8,7 +8,12 @@ int main(void){
     struct MoveList list;
     list.count = 0;
     initAttackTables();
-    allMoves(board,&list);
-    printf("%d\n",list.count);
+    struct Move move;
+    move.start = 12;
+    move.end = 20;
+    move.promotion = 0;
+    
+    board = makeMove(board,move);
+    printBoard(board);
     return 0;
 }

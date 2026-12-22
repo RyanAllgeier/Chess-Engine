@@ -37,5 +37,6 @@ void generateBishopMoves(struct Board board, struct MoveList *list);
 void generateQueenMoves(struct Board board, struct MoveList *list);
 void generatePawnMoves(struct Board board, struct MoveList *list);
 void allMoves(struct Board board, struct MoveList *list);
+struct Board makeMove(struct Board board, struct Move move);
 
 #endif //MOVEGEN_H
