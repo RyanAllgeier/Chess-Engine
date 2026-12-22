@@ -1,6 +1,6 @@
 #ifndef MOVEGEN_H
 #define MOVEGEN_H
-
+#include "board.h"
 #include <stdint.h>
 
 struct Move{
@@ -25,11 +25,13 @@ uint64_t queenAttacks(int index, uint64_t blocked);
 extern uint64_t pawn_attacks[2][64];
 uint64_t pawnAttacks(int index, int team);
 void indexToPosition(int index, char output[2]);
-void moveToText(int start, int end, char output[4]);
+void moveToText(int start, int end, char output[6]);
 void printMoveFromIndex(int start, int end);
 void printMove(struct Move move);
 void addMove(struct MoveList *list, int start, int end, int promotion);
 void generateKnightMoves(struct Board board, struct MoveList *list); 
-void generateKingMoves(struct Board board, struct Movelist *list);
+void generateKingMoves(struct Board board, struct MoveList *list);
+void makeMovesForTargets(struct MoveList *list, int start, uint64_t targets);
+void generateRookMoves(struct Board board, struct MoveList *list);
 
 #endif //MOVEGEN_H

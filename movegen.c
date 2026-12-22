@@ -267,6 +267,14 @@ void addMove(struct MoveList *list, int start, int end, int promotion){
     list->count += 1;
 }
 
+void makeMovesForTargets(struct MoveList *list, int start, uint64_t targets){
+    for (int i = 0; i < 64; i++){
+        if ((targets >> i) & 1ULL){
+            addMove(list,start,i,0);
+        }
+    }
+}
+
 void generateKnightMoves(struct Board board, struct MoveList *list){
     if (board.turn == 'w'){
         uint64_t knights = board.w.pieces[2];
@@ -275,11 +283,7 @@ void generateKnightMoves(struct Board board, struct MoveList *list){
             if((knights >> i) & 1ULL){
                 uint64_t possible_attacks = knight_attacks[i];
                 possible_attacks = possible_attacks & ~(allies);
-                for (int j = 0; j<64;j++){
-                    if ((possible_attacks >> j) & 1ULL){
-                        addMove(&list,i,j,0);
-                    }
-                }
+                makeMovesForTargets(list,i,possible_attacks);
             }
         }
     }
@@ -290,16 +294,49 @@ void generateKnightMoves(struct Board board, struct MoveList *list){
             if((knights >> i) & 1ULL){
                 uint64_t possible_attacks = knight_attacks[i];
                 possible_attacks = possible_attacks & ~(allies);
-                for (int j = 0; j<64;j++){
-                    if ((possible_attacks >> j) & 1ULL){
-                        addMove(list,i,j,0);
-                    }
-                }
+                makeMovesForTargets(list,i,possible_attacks);
             }
         }
     }
 }
 
 void generateKingMoves(struct Board board, struct MoveList *list){
-    
+    uint64_t king = 0;
+    uint64_t allies = 0;
+    if (board.turn == 'w'){
+        king = board.w.pieces[5];
+        allies = combineTeam(board.w);
+    }
+    else if (board.turn == 'b'){
+        king = board.b.pieces[5];
+        allies = combineTeam(board.b);
+    }
+    for (int i = 0;i<64;i++){
+        if((king >> i) & 1ULL){
+            uint64_t possible_attacks = king_attacks[i];
+            possible_attacks = possible_attacks & ~(allies);
+            makeMovesForTargets(list,i,possible_attacks);
+        }
+    }
+}
+
+void generateRookMoves(struct Board board, struct MoveList *list){
+    uint64_t rook = 0;
+    uint64_t allies = 0;
+    uint64_t blocked = combineTeam(board.w) | combineTeam(board.b);
+    if (board.turn == 'w'){
+        rook = board.w.pieces[3];
+        allies = combineTeam(board.w);
+    }
+    else if (board.turn == 'b'){
+        rook = board.b.pieces[3];
+        allies = combineTeam(board.b);
+    }
+    for (int i = 0; i<64; i++){
+        if ((rook >> i) & 1ULL){
+            uint64_t possible_attacks = rookAttacks(i,blocked);
+            possible_attacks = possible_attacks & ~(allies);
+            makeMovesForTargets(list,i,possible_attacks);
+        }
+    }
 }
