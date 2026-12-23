@@ -5,10 +5,13 @@
 #include "movegen.h"
 #include <stdbool.h>
 #include <assert.h>
+#include <stdlib.h>
+#include <time.h>
 
 void uciLoop(void){
     char line[10000];
-    struct Board board;
+    struct Board board = setup();
+    srand(time(NULL));
     while (fgets(line, sizeof(line), stdin) != NULL){
         line[strcspn(line,"\n")] = '\0';
         if (strcmp(line,"quit") == 0){
@@ -43,12 +46,29 @@ void uciLoop(void){
                         assert(success);
                         struct Board new_board = makeMove(board,move);
                         board = new_board;
-                        printMove(move);
                         word = strtok(NULL," ");
                     }   
                 }
             }
 
+        }
+        else if (strncmp(line,"go",2) == 0){
+            struct MoveList list;
+            list.count = 0;
+            allMoves(board,&list);
+            if (list.count == 0){
+                printf("bestmove 0000\n");
+                fflush(stdout);
+            }
+            else{
+                int index = rand() % list.count;
+                struct Move move = list.moves[index];
+                char text[6];
+                moveToText(move.start,move.end,text,move.promotion);
+                printf("bestmove ");
+                printf("%s\n",text);
+                fflush(stdout);
+            }
         }
     }
 }
