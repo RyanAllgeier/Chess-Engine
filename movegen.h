@@ -41,5 +41,8 @@ struct Board makeMove(struct Board board, struct Move move);
 bool attackable(struct Board board, int index, int color);
 uint64_t perft(int depth, struct Board board);
 void generateCastleMoves(struct Board board, struct MoveList *list);
+bool isLegal(struct Board *board, struct Move move);
+bool isCheckMate(struct Board board, struct MoveList *list);
+bool isStaleMate(struct Board board, struct MoveList *list);
 
 #endif //MOVEGEN_H

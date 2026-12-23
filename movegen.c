@@ -581,17 +581,6 @@ void generateCastleMoves(struct Board board, struct MoveList *list){
     }
 }
 }
-
-void allMoves(struct Board board, struct MoveList *list){
-    generatePawnMoves(board,list);
-    generateBishopMoves(board,list);
-    generateKnightMoves(board,list);
-    generateRookMoves(board,list);
-    generateQueenMoves(board,list);
-    generateKingMoves(board,list);
-    generateCastleMoves(board,list);
-}
-
 struct Board makeMove(struct Board board, struct Move move){
     int starting_piece_type = -1;
     int enemy_piece_type = -1;
@@ -761,6 +750,41 @@ struct Board makeMove(struct Board board, struct Move move){
     return board;
 }
 
+bool isLegal(struct Board *board, struct Move move){
+    struct Board temp_board = *board;
+    temp_board = makeMove(temp_board,move);
+    int team = -1;
+    uint64_t king = 0;
+    if (temp_board.turn == 'w'){
+        team = 0;
+        king = __builtin_ctzll(temp_board.b.pieces[5]);
+    }
+    else if (temp_board.turn == 'b'){
+        team = 1;
+        king = __builtin_ctzll(temp_board.w.pieces[5]);
+    }
+    return !(attackable(temp_board,king,team));
+}
+
+void allMoves(struct Board board, struct MoveList *list){
+    generatePawnMoves(board,list);
+    generateBishopMoves(board,list);
+    generateKnightMoves(board,list);
+    generateRookMoves(board,list);
+    generateQueenMoves(board,list);
+    generateKingMoves(board,list);
+    generateCastleMoves(board,list);
+    struct MoveList new_list;
+    new_list.count = 0;
+    for (int i = 0; i<list->count; i++){
+        if (isLegal(&board,list->moves[i])){
+            new_list.moves[new_list.count] = list->moves[i];
+            new_list.count += 1;
+        }
+    }
+    *list = new_list;
+}
+
 uint64_t perft(int depth, struct Board board){
     if (depth == 0) {
         return 1;
@@ -771,24 +795,35 @@ uint64_t perft(int depth, struct Board board){
     allMoves(board,&list);
     for (int i = 0; i < list.count; i++){
         struct Board new_board = makeMove(board,list.moves[i]);
-        int enemy = -1;
-        struct Team team;
-        if (new_board.turn == 'w'){
-            enemy = 0;
-            team = new_board.b;
-        }
-        else if (new_board.turn == 'b'){
-            enemy = 1;
-            team = new_board.w;
-        }
-        assert(enemy != -1);
-        int king = __builtin_ctzll(team.pieces[5]);
-
-
-        if (!(attackable(new_board,king,enemy))){
-            total += perft(depth-1,new_board);
-        }
+        total += perft(depth-1,new_board);
     }
     return total;
 }
 
+bool isCheckMate(struct Board board, struct MoveList *list){
+    uint64_t king = 0;
+    int enemy = -1;
+    if (board.turn == 'w'){
+        enemy = 1;
+        king = __builtin_ctzll(board.w.pieces[5]);
+    }
+    else if (board.turn == 'b'){
+        enemy = 0;
+        king = __builtin_ctzll(board.b.pieces[5]);
+    }
+    return (list->count == 0) && attackable(board, king, enemy);
+}
+
+bool isStaleMate(struct Board board, struct MoveList *list){
+    uint64_t king = 0;
+    int enemy = -1;
+    if (board.turn == 'w'){
+        enemy = 1;
+        king = __builtin_ctzll(board.w.pieces[5]);
+    }
+    else if (board.turn == 'b'){
+        enemy = 0;
+        king = __builtin_ctzll(board.b.pieces[5]);
+    }
+    return (list->count == 0) && !(attackable(board, king, enemy));
+}
