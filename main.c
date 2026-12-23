@@ -14,7 +14,12 @@ int main(void){
     move.promotion = 0;
     struct Board new_board = fillBoard(board,Fen);
 
-    printf("%ld\n",isCheckMate(new_board,&list));
-    printf("%ld\n",isStaleMate(new_board,&list));
+    allMoves(board,&list);
+    char text[] = "e2e5";
+    bool dc = textToMove(text,&list,&move);
+    printMoveFromIndex(52, 60, 4);
+    if (dc){
+        printf("%d\n",move.start);
+    }
     return 0;
 }

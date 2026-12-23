@@ -25,8 +25,8 @@ uint64_t queenAttacks(int index, uint64_t blocked);
 extern uint64_t pawn_attacks[2][64];
 uint64_t pawnAttacks(int index, int team);
 void indexToPosition(int index, char output[2]);
-void moveToText(int start, int end, char output[6]);
-void printMoveFromIndex(int start, int end);
+void moveToText(int start, int end, char output[6], int promotion);
+void printMoveFromIndex(int start, int end, int promotion);
 void printMove(struct Move move);
 void addMove(struct MoveList *list, int start, int end, int promotion);
 void generateKnightMoves(struct Board board, struct MoveList *list); 
@@ -44,5 +44,6 @@ void generateCastleMoves(struct Board board, struct MoveList *list);
 bool isLegal(struct Board *board, struct Move move);
 bool isCheckMate(struct Board board, struct MoveList *list);
 bool isStaleMate(struct Board board, struct MoveList *list);
+bool textToMove(char text[],struct MoveList *list,struct Move *new_move);
 
 #endif //MOVEGEN_H

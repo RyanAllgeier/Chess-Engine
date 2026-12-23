@@ -3,6 +3,8 @@
 #include <assert.h>
 #include "board.h" 
 #include <stdbool.h>
+#include <string.h>
+
 
 uint64_t knight_attacks[64];
 uint64_t king_attacks[64];
@@ -237,7 +239,7 @@ void indexToPosition(int index, char output[2]){
     output[1] = number;
 }
 
-void moveToText(int start, int end, char output[6]){
+void moveToText(int start, int end, char output[6],int promotion){
     char start_pos[2];
     indexToPosition(start,start_pos);
     char end_pos[2];
@@ -246,17 +248,32 @@ void moveToText(int start, int end, char output[6]){
     output[1] = start_pos[1];
     output[2] = end_pos[0];
     output[3] = end_pos[1];
-    output[4] = '\0';
+    char promo = '\0';
+    if (promotion == 1){
+        promo = 'b';
+    }
+    else if (promotion == 2){
+        promo = 'n';
+    }
+    else if (promotion == 3){
+        promo = 'r';
+    }
+    else if (promotion == 4){
+        promo = 'q';
+    }
+    
+    output[4] = promo;
+    output[5] = '\0';
 }  
 
-void printMoveFromIndex(int start, int end){
+void printMoveFromIndex(int start, int end, int promotion){
     char print[6];
-    moveToText(start,end,print);
+    moveToText(start,end,print,promotion);
     printf("%s\n",print);
 }
 
 void printMove(struct Move move){
-    printMoveFromIndex(move.start,move.end);
+    printMoveFromIndex(move.start,move.end,move.promotion);
 }
 
 void addMove(struct MoveList *list, int start, int end, int promotion){
@@ -826,4 +843,17 @@ bool isStaleMate(struct Board board, struct MoveList *list){
         king = __builtin_ctzll(board.b.pieces[5]);
     }
     return (list->count == 0) && !(attackable(board, king, enemy));
+}
+
+bool textToMove(char text[],struct MoveList *list,struct Move *new_move){
+    for (int i = 0; i < list->count;i++){
+        struct Move move = list->moves[i];
+        char new_text[6];
+        moveToText(move.start,move.end,new_text,move.promotion);
+        if (!(strcmp(text,new_text))){
+            *new_move = move;
+            return true;
+        }
+    }
+    return false;
 }
