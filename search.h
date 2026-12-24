@@ -9,5 +9,6 @@ struct Move findBestMove(struct Board board, int depth);
 extern int node;
 extern int stopped;
 extern long deadline;
+void captureScore(struct Board board, struct Move *move);
 
 #endif //SEARCH_H

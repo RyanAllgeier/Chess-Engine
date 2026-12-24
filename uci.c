@@ -127,7 +127,7 @@ void uciLoop(void){
                 deadline = budget + now_ms();
 
                 stopped = 0;
-                for (int i = 1; delta_time <= (budget / 2) && i<64;i++){
+                for (int i = 1; delta_time <= (budget / 2) && i<=5;i++){
                     struct Move temp_move = findBestMove(board,i);
                     if (stopped == 1 && i > 1){
                         break;
@@ -139,6 +139,7 @@ void uciLoop(void){
                     delta_time = (b.tv_sec - a.tv_sec) * 1000 + (b.tv_nsec - a.tv_nsec) / 1000000;
                     depth_reached = i;
                 }
+                printf("info string time: %d\n",delta_time);
                 printf("info string budget: %d\n",budget);
                 printf("info string depth reached: %d\n",depth_reached);
 

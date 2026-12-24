@@ -7,6 +7,7 @@ struct Move{
     int start; //start index
     int end; //ending index
     int promotion; //to signal what a pawn turns into
+    int score; 
 };
 
 struct MoveList{

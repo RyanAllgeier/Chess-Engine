@@ -3,10 +3,61 @@
 #include "board.h"
 #include "movegen.h"
 #include <time.h>
+#include <stdio.h>
+#include <stdbool.h>
+#include <assert.h>
 
 long deadline = 0;
 int stopped = 0;
 int node = 0;
+
+void captureScore(struct Board board, struct Move *move){
+    struct Team enemy;
+    struct Team team;
+    int score[6] = {100,330,320,500,900,1000};
+    if (board.turn == 'w'){
+        team = board.w;
+        enemy = board.b;
+    }
+    else if(board.turn == 'b'){
+        team = board.b;
+        enemy = board.w;
+    }
+    int enemy_type = -1;
+    int piece_type = -1;
+    uint64_t enemy_board = combineTeam(enemy);
+    if (((enemy_board >> move->end) & 1ULL) || ((board.en_passant != 99) &&((move->end == board.en_passant)))){
+        for (int i = 0;i<6;i++){
+            if ((enemy.pieces[i] >> move->end) & 1ULL){
+                enemy_type = i;
+                break;
+            }
+        }
+        for (int i = 0;i<6;i++){
+            if ((team.pieces[i] >> move->start) & 1ULL){
+                piece_type = i;
+                break;
+            }
+        }
+        if (enemy_type == -1){
+            if (move->end == board.en_passant && piece_type == 0){
+                move->score = ((score[0] * 10) - score[piece_type]); // enpassant
+                return;
+            }
+            else{
+                move->score = -1000;
+                return;
+            }
+        }
+        move->score = ((score[enemy_type] * 10)- score[piece_type]);
+        return;
+    }
+    
+    move->score = -1000; // quiet move
+    return;
+}
+
+
 
 long now_ms(){
     struct timespec time;
@@ -41,7 +92,25 @@ int negaMax(struct Board board,int depth,int alpha, int beta){
     if (depth == 0){
         return evaluate(board);
     }
+    for(int i = 0; i<list.count;i++){
+        captureScore(board,&list.moves[i]);
+    }
+    
     for(int i = 0;i<list.count;i++){
+        //find highest score and swap into i
+        int high_score = -1000000000;
+        int high_index = -1;
+        for(int j = i; j<list.count;j++){
+            int curr_score = list.moves[j].score;
+            if (curr_score > high_score){
+                high_score = curr_score;
+                high_index = j;
+            }
+        }
+        struct Move temp = list.moves[i];
+        list.moves[i] = list.moves[high_index];
+        list.moves[high_index] = temp;
+
         struct Board temp_board = makeMove(board,list.moves[i]);
         int score = -1 * (negaMax(temp_board,depth-1,-1*beta,-1*alpha));
         if (score > best){
@@ -79,5 +148,6 @@ struct Move findBestMove(struct Board board,int depth){
             }
         }
     }
+    printf("info string score: %d\n",best);
     return best_move;
 }

@@ -7,9 +7,6 @@
 
 int main(void){
     initAttackTables();
-    struct Board board = setup();
-    struct MoveList list;
-    char Fen[] = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNB1KBNR b KQkq - 0 1";
     uciLoop();
     return 0;
 }
