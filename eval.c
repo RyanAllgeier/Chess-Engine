@@ -20,14 +20,12 @@ int evaluate(struct Board board){
     for (int i = 0; i<5; i++){
         uint64_t piece = my_team.pieces[i];
         while(piece > 0){
-            int shift = __builtin_ctzll(piece);
-            piece = piece >> (shift+1);
+            piece = piece & (piece - 1);
             total += score[i];
         }
         uint64_t notmy_piece = notmy_team.pieces[i];
         while(notmy_piece > 0){
-            int shift = __builtin_ctzll(notmy_piece);
-            notmy_piece = notmy_piece >> (shift+1);
+            notmy_piece = notmy_piece & (notmy_piece - 1);
             total -= score[i];
         }
     }

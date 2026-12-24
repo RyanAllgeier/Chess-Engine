@@ -7,6 +7,7 @@
 #include <assert.h>
 #include <stdlib.h>
 #include <time.h>
+#include "search.h"
 
 void uciLoop(void){
     char line[10000];
@@ -56,19 +57,20 @@ void uciLoop(void){
             struct MoveList list;
             list.count = 0;
             allMoves(board,&list);
+            node = 0;
             if (list.count == 0){
                 printf("bestmove 0000\n");
                 fflush(stdout);
             }
             else{
-                int index = rand() % list.count;
-                struct Move move = list.moves[index];
+                struct Move move = findBestMove(board,3);
                 char text[6];
                 moveToText(move.start,move.end,text,move.promotion);
                 printf("bestmove ");
                 printf("%s\n",text);
                 fflush(stdout);
             }
+            printf("%d\n",node);
         }
     }
 }
