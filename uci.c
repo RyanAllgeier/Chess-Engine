@@ -63,14 +63,14 @@ void uciLoop(void){
                 fflush(stdout);
             }
             else{
-                struct Move move = findBestMove(board,3);
+                struct Move move = findBestMove(board,4);
                 char text[6];
                 moveToText(move.start,move.end,text,move.promotion);
+                printf("info string nodes %d\n",node);
                 printf("bestmove ");
                 printf("%s\n",text);
                 fflush(stdout);
             }
-            printf("%d\n",node);
         }
     }
 }
