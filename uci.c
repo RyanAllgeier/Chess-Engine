@@ -102,16 +102,38 @@ void uciLoop(void){
                 
                 if (board.turn == 'w'){
                     budget = wtime / 20 + winc / 2;
+                    if (wtime == 0){
+                        budget = 1000;
+                    }
+                    else if (budget > (wtime/2)){
+                        budget = wtime / 2;
+                    }
                 }
                 else if (board.turn == 'b'){
-                    budget = wtime / 20 + winc / 2;
+                    budget = btime / 20 + binc / 2;
+                    if (btime == 0){
+                        budget = 1000;
+                    }
+                    else if (budget > (btime/2)){
+                        budget = btime / 2;
+                    }
                 }
-                if (budget == 0){
-                    budget = 1000;
-                }
-                printf("budget %d\n",budget);
+                
+                struct timespec a, b;
+                long delta_time = 0;
+                clock_gettime(CLOCK_MONOTONIC,&a);
+                struct Move move;
+                int depth_reached = 0;
 
-                struct Move move = findBestMove(board,4);
+                for (int i = 1; delta_time <= (budget / 2) && i<64;i++){
+                    move = findBestMove(board,i);
+                    clock_gettime(CLOCK_MONOTONIC,&b);
+                    delta_time = (b.tv_sec - a.tv_sec) * 1000 + (b.tv_nsec - a.tv_nsec) / 1000000;
+                    depth_reached = i;
+                }
+                printf("info string budget: %d\n",budget);
+                printf("info string depth reached: %d\n",depth_reached);
+
                 char text[6];
                 moveToText(move.start,move.end,text,move.promotion);
                 printf("info string nodes %d\n",node);
