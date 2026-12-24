@@ -58,11 +58,59 @@ void uciLoop(void){
             list.count = 0;
             allMoves(board,&list);
             node = 0;
+
+            char *times;
+            times = strtok(line," ");
+            int wtime = 0;
+            int btime = 0;
+            int winc = 0;
+            int binc = 0;
+            int budget = 0;
+
             if (list.count == 0){
                 printf("bestmove 0000\n");
                 fflush(stdout);
             }
             else{
+                while(times != NULL){
+                    if (0 == strcmp(times,"wtime")){
+                        times = strtok(NULL," ");
+                        if (times != NULL){
+                            wtime = atoi(times);
+                        }
+                    }
+                    else if (0 == strcmp(times,"btime")){
+                        times = strtok(NULL," ");
+                        if (times != NULL){
+                            btime = atoi(times);
+                        }
+                    }
+                    else if (0 == strcmp(times,"winc")){
+                        times = strtok(NULL," ");
+                        if (times != NULL){
+                            winc = atoi(times);
+                        }
+                    }
+                    else if (0 == strcmp(times,"binc")){
+                        times = strtok(NULL," ");
+                        if (times != NULL){
+                            binc = atoi(times);
+                        }
+                    }
+                    times = strtok(NULL," ");
+                }
+                
+                if (board.turn == 'w'){
+                    budget = wtime / 20 + winc / 2;
+                }
+                else if (board.turn == 'b'){
+                    budget = wtime / 20 + winc / 2;
+                }
+                if (budget == 0){
+                    budget = 1000;
+                }
+                printf("budget %d\n",budget);
+
                 struct Move move = findBestMove(board,4);
                 char text[6];
                 moveToText(move.start,move.end,text,move.promotion);
@@ -70,7 +118,11 @@ void uciLoop(void){
                 printf("bestmove ");
                 printf("%s\n",text);
                 fflush(stdout);
+
+
+
             }
+
         }
     }
 }
