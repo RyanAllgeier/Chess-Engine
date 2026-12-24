@@ -10,5 +10,7 @@ extern int node;
 extern int stopped;
 extern long deadline;
 void captureScore(struct Board board, struct Move *move);
+extern struct Move move_store;
+void pickMove(int i, struct MoveList *list);
 
 #endif //SEARCH_H
