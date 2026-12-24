@@ -4,7 +4,10 @@
 #include "movegen.h"
 
 int negaMax(struct Board board, int depth,int alpha,int beta);
+long now_ms();
 struct Move findBestMove(struct Board board, int depth);
 extern int node;
+extern int stopped;
+extern long deadline;
 
 #endif //SEARCH_H

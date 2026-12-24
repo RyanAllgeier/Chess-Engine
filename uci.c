@@ -124,9 +124,17 @@ void uciLoop(void){
                 clock_gettime(CLOCK_MONOTONIC,&a);
                 struct Move move;
                 int depth_reached = 0;
+                deadline = budget + now_ms();
 
+                stopped = 0;
                 for (int i = 1; delta_time <= (budget / 2) && i<64;i++){
-                    move = findBestMove(board,i);
+                    struct Move temp_move = findBestMove(board,i);
+                    if (stopped == 1 && i > 1){
+                        break;
+                    }
+                    else{
+                        move = temp_move;
+                    }
                     clock_gettime(CLOCK_MONOTONIC,&b);
                     delta_time = (b.tv_sec - a.tv_sec) * 1000 + (b.tv_nsec - a.tv_nsec) / 1000000;
                     depth_reached = i;

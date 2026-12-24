@@ -2,10 +2,29 @@
 #include "eval.h"
 #include "board.h"
 #include "movegen.h"
+#include <time.h>
 
+long deadline = 0;
+int stopped = 0;
 int node = 0;
 
+long now_ms(){
+    struct timespec time;
+    clock_gettime(CLOCK_MONOTONIC,&time);
+    return (time.tv_sec * 1000 + time.tv_nsec / 1000000);
+}
+
 int negaMax(struct Board board,int depth,int alpha, int beta){
+    if (stopped == 1){
+        return 0;
+    }  
+    if (node % 2048 == 0){
+        if (deadline < now_ms()){
+            stopped = 1;
+        }
+    }
+    
+    
     struct MoveList list;
     node += 1;
     int best = -10000000;
