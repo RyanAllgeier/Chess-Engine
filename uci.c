@@ -51,7 +51,6 @@ void uciLoop(void){
                     }   
                 }
             }
-
         }
         else if (strncmp(line,"go",2) == 0){
             struct MoveList list;
@@ -139,7 +138,7 @@ void uciLoop(void){
                     delta_time = (b.tv_sec - a.tv_sec) * 1000 + (b.tv_nsec - a.tv_nsec) / 1000000;
                     depth_reached = i;
                 }
-                printf("info string time: %d\n",delta_time);
+                printf("info string time: %ld\n",delta_time);
                 printf("info string budget: %d\n",budget);
                 printf("info string depth reached: %d\n",depth_reached);
 

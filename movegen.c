@@ -889,3 +889,46 @@ void fillRandPieces(void){
     }
 
 }
+
+uint64_t hash(struct Board board){
+    uint64_t hash = 0;
+
+    for (int i = 0; i < 6; i++){
+        uint64_t piece = board.w.pieces[i];
+        int shifted = 0;
+        while(piece > 0){
+            shifted = __builtin_ctzll(piece);
+            piece = piece & (piece - 1);
+            hash ^= rand_piece_array[0][i][shifted];
+        }
+    }
+    for (int i = 0; i < 6; i++){
+        uint64_t piece = board.b.pieces[i];
+        int shifted = 0;
+        while(piece > 0){
+            shifted = __builtin_ctzll(piece);
+            piece = piece & (piece - 1);
+            hash ^= rand_piece_array[1][i][shifted];
+        }
+    }
+    if (board.turn == 'w'){
+        hash ^= rand_turn;
+    }
+    if(board.castle[0] == 'K'){
+        hash ^= rand_castle[0];
+    }
+    if(board.castle[1] == 'Q'){
+        hash ^= rand_castle[1];
+    }
+    if(board.castle[2] == 'k'){
+        hash ^= rand_castle[2];
+    }
+    if(board.castle[3] == 'q'){
+        hash ^= rand_castle[3];
+    }
+    if(board.en_passant != 99){
+        int file = board.en_passant % 8;
+        hash ^= rand_enpassant[file];
+    }
+    return hash;
+}
