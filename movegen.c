@@ -621,9 +621,15 @@ struct Board makeMove(struct Board board, struct Move move){
         else{
             board.w.pieces[move.promotion] |= (1ULL << move.end);
         }
-
+        if (starting_piece_type == 0){
+            board.halfmove_clock = 0;
+        }
+        else{
+            board.halfmove_clock += 1;
+        }
         uint64_t enemy = combineTeam(board.b);
         if ((enemy >> move.end) & 1ULL) {
+            board.halfmove_clock = 0;
             for (int i = 0; i < 6; i++){
                 if ((board.b.pieces[i] >> move.end) & 1ULL){
                     enemy_piece_type = i;
@@ -701,9 +707,15 @@ struct Board makeMove(struct Board board, struct Move move){
         else{
             board.b.pieces[move.promotion] |= (1ULL << move.end);
         }
-
+        if (starting_piece_type == 0){
+            board.halfmove_clock = 0;
+        }
+        else{
+            board.halfmove_clock += 1;
+        }
         uint64_t enemy = combineTeam(board.w);
         if ((enemy >> move.end) & 1ULL) {
+            board.halfmove_clock = 0;
             for (int i = 0; i < 6; i++){
                 if ((board.w.pieces[i] >> move.end) & 1ULL){
                     enemy_piece_type = i;

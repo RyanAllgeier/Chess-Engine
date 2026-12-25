@@ -51,6 +51,7 @@ extern uint64_t rand_piece_array[2][6][64];
 extern uint64_t rand_turn;
 extern uint64_t rand_castle[4];
 extern uint64_t rand_enpassant[8];
+uint64_t rand64(void);
 uint64_t hash(struct Board board);
 
 #endif //MOVEGEN_H

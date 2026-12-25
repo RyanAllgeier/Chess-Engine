@@ -31,6 +31,8 @@ void uciLoop(void){
         else if (strncmp(line,"position",8) == 0){
             char *word;
             board = setup();
+            move_history[0] = hash(board);
+            history_count = 1;
 
             word = strtok(line, " ");
             word = strtok(NULL, " ");
@@ -48,6 +50,9 @@ void uciLoop(void){
                         struct Board new_board = makeMove(board,move);
                         board = new_board;
                         word = strtok(NULL," ");
+
+                        move_history[history_count] = hash(board);
+                        history_count += 1;
                     }   
                 }
             }

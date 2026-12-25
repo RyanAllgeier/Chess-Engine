@@ -12,6 +12,10 @@ int stopped = 0;
 int node = 0;
 struct Move move_store;
 
+uint64_t move_history[1000];
+int history_count = 0;
+struct Table_Entry table[1<<20];
+
 void captureScore(struct Board board, struct Move *move){
     struct Team enemy;
     struct Team team;
@@ -129,7 +133,7 @@ int quiesce(struct Board board, int alpha, int beta){
     return best;
 }
 
-int negaMax(struct Board board,int depth,int alpha, int beta){
+int negaMax(struct Board board,int depth,int alpha, int beta, int ply){
     node += 1;
     
     if (stopped == 1){
@@ -153,6 +157,14 @@ int negaMax(struct Board board,int depth,int alpha, int beta){
             return 0;
         }
     }
+    uint64_t hash_t = hash(board);
+    int slot = history_count + ply - 1;
+        for(int i = 2; i <= board.halfmove_clock && slot - i >= 0; i += 2){
+            if (hash_t == move_history[slot - i]){
+               return 0;
+            }
+        }
+        move_history[slot] = hash_t;
     if (depth == 0){
         return quiesce(board,alpha,beta);
     }
@@ -160,14 +172,55 @@ int negaMax(struct Board board,int depth,int alpha, int beta){
         captureScore(board,&list.moves[i]);
     }
     
+    if (table[hash_t % (1<<20)].hash == hash_t){
+        int hash_depth = table[hash_t % (1<<20)].depth;
+        int kind = table[hash_t % (1<<20)].kind;
+        int hash_score = table[hash_t % (1<<20)].score;
+        
+        if (hash_depth >= depth){
+            if(hash_score > 900000){
+                hash_score += depth;
+                }
+            else if(hash_score < -900000){
+                hash_score -= depth;
+            }
+            if(kind == 0){
+                return hash_score;
+            }
+            else if (kind == 1){
+                if (hash_score >= beta){
+                    return hash_score;
+                }
+            }
+            else if (kind == 2){
+                if (hash_score <= alpha){
+                    return hash_score;
+                }
+            }
+        }
+        struct Move table_move = table[hash_t % (1<<20)].move;
+        for(int i = 0; i<list.count;i++){
+            struct Move move = list.moves[i];
+            if (move.start == table_move.start && move.end == table_move.end && move.promotion == table_move.promotion){
+                list.moves[i].score = 10000000;
+                break;
+            }
+    }
+}
+    int alpha_store = alpha;
+    struct Move best_move;
     for(int i = 0;i<list.count;i++){
         //find highest score and swap into i
         pickMove(i,&list);
 
+        
+
         struct Board temp_board = makeMove(board,list.moves[i]);
-        int score = -1 * (negaMax(temp_board,depth-1,-1*beta,-1*alpha));
+        struct Move temp_move = list.moves[i];
+        int score = -1 * (negaMax(temp_board,depth-1,-1*beta,-1*alpha,ply+1));
         if (score > best){
             best = score;
+            best_move = temp_move;
             if (alpha < best){
                 alpha = best;
             }
@@ -175,6 +228,29 @@ int negaMax(struct Board board,int depth,int alpha, int beta){
                 break;
             }
         }
+    }
+    if (stopped == 0){
+        struct Table_Entry new_position;
+        new_position.depth = depth;
+        new_position.hash = hash_t;
+        new_position.move = best_move;
+        new_position.score = best;
+        if(new_position.score > 900000){
+            new_position.score -= depth;
+        }
+        else if(new_position.score < -900000){
+            new_position.score += depth;
+        }
+        if (best >= beta){
+            new_position.kind = 1;
+        }
+        else if (best <= alpha_store){
+            new_position.kind = 2;
+        }
+        else{
+            new_position.kind = 0;
+        }
+        table[hash_t % (1<<20)] = new_position;
     }
     return best;
 }
@@ -200,7 +276,7 @@ struct Move findBestMove(struct Board board,int depth){
     for(int i = 0;i<list.count;i++){
         pickMove(i,&list);
         struct Board temp_board = makeMove(board,list.moves[i]);
-        int score = -1 * (negaMax(temp_board,depth-1,beta*-1,alpha*-1));
+        int score = -1 * (negaMax(temp_board,depth-1,beta*-1,alpha*-1,1));
         if (score > best){
             best = score;
             best_move = list.moves[i];
