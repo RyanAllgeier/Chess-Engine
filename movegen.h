@@ -46,5 +46,10 @@ bool isLegal(struct Board *board, struct Move move);
 bool isCheckMate(struct Board board, struct MoveList *list);
 bool isStaleMate(struct Board board, struct MoveList *list);
 bool textToMove(char text[],struct MoveList *list,struct Move *new_move);
+void fillRandPieces(void);
+extern uint64_t rand_piece_array[2][6][64];
+extern uint64_t rand_turn;
+extern uint64_t rand_castle[4];
+extern uint64_t rand_enpassant[8];
 
 #endif //MOVEGEN_H

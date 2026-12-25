@@ -7,6 +7,7 @@
 
 int main(void){
     initAttackTables();
+    fillRandPieces();
     uciLoop();
     return 0;
 }

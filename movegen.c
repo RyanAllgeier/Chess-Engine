@@ -4,11 +4,16 @@
 #include "board.h" 
 #include <stdbool.h>
 #include <string.h>
+#include <stdlib.h>
 
 
 uint64_t knight_attacks[64];
 uint64_t king_attacks[64];
 uint64_t pawn_attacks[2][64];
+uint64_t rand_piece_array[2][6][64];
+uint64_t rand_turn = 0;
+uint64_t rand_castle[4];
+uint64_t rand_enpassant[8];
 
 
 uint64_t knightAttacks(int index){
@@ -856,4 +861,31 @@ bool textToMove(char text[],struct MoveList *list,struct Move *new_move){
         }
     }
     return false;
+}
+uint64_t rand64(void){
+        uint64_t piece = rand();
+        piece = piece << 31;
+        piece ^= rand();
+        piece = piece << 31;
+        piece ^= rand();
+        return piece;
+}
+
+void fillRandPieces(void){
+    srand(12345);
+    for(int i = 0; i < 2;i++){
+        for(int j = 0; j < 6; j++){
+            for (int k = 0; k<64;k++){
+                rand_piece_array[i][j][k] = rand64();
+            }
+        }
+    }
+    rand_turn = rand64();
+    for(int i = 0; i<4;i++){
+        rand_castle[i] = rand64();
+    }
+    for(int i = 0; i<8;i++){
+        rand_enpassant[i] = rand64();
+    }
+
 }

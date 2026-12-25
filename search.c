@@ -75,11 +75,6 @@ void pickMove(int i, struct MoveList *list){
                 high_score = curr_score;
                 high_index = j;
             }
-            struct Move temp = list->moves[j];
-            if(move_store.start == temp.start && move_store.end == temp.end && move_store.promotion == temp.promotion){
-                high_index = j;
-                break;
-            }
         }
     assert(high_index != -1);
     struct Move temp = list->moves[i];
@@ -87,7 +82,56 @@ void pickMove(int i, struct MoveList *list){
     list->moves[high_index] = temp;
 } 
 
+int quiesce(struct Board board, int alpha, int beta){
+    node += 1;
+    
+    if (stopped == 1){
+        return 0;
+    }  
+    if (node % 2048 == 0){
+        if (deadline < now_ms()){
+            stopped = 1;
+        }
+    }
+    int best = evaluate(board);
+    if (best >= beta){
+        return best;
+    }
+    if (best > alpha){
+        alpha = best;
+    }
+    struct MoveList list;
+    list.count = 0;
+    allMoves(board,&list);
+    for (int i = 0; i < list.count; i++){
+        captureScore(board,&list.moves[i]);
+    }
+    for(int i = 0; i < list.count;i++){
+        int temp = -100000000;
+        pickMove(i,&list);
+        if(list.moves[i].score > -1000){
+            struct Board new_board = makeMove(board,list.moves[i]);
+            temp = quiesce(new_board,-beta,-alpha) * -1;
+            if (temp > best){
+                best = temp;
+            }
+        }
+        else{
+            break;
+        }
+        if (temp >= beta){
+            return temp;
+        }
+        if (temp > alpha){
+            alpha = temp;
+        }
+    }
+    return best;
+}
+
 int negaMax(struct Board board,int depth,int alpha, int beta){
+    node += 1;
+    
     if (stopped == 1){
         return 0;
     }  
@@ -97,9 +141,7 @@ int negaMax(struct Board board,int depth,int alpha, int beta){
         }
     }
     
-    
     struct MoveList list;
-    node += 1;
     int best = -10000000;
     list.count = 0;
     allMoves(board,&list);
@@ -112,7 +154,7 @@ int negaMax(struct Board board,int depth,int alpha, int beta){
         }
     }
     if (depth == 0){
-        return evaluate(board);
+        return quiesce(board,alpha,beta);
     }
     for(int i = 0; i<list.count;i++){
         captureScore(board,&list.moves[i]);
@@ -145,9 +187,15 @@ struct Move findBestMove(struct Board board,int depth){
     struct Move best_move;
     int alpha = -10000000;
     int beta = 10000000;
-    int high_index = -1;
     for(int i = 0; i<list.count;i++){
         captureScore(board,&list.moves[i]);
+    }
+    for(int i = 0; i<list.count;i++){
+        struct Move move = list.moves[i];
+        if (move.start == move_store.start && move.end == move_store.end && move.promotion == move_store.promotion){
+            list.moves[i].score = 10000000;
+            break;
+        }
     }
     for(int i = 0;i<list.count;i++){
         pickMove(i,&list);

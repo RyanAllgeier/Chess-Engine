@@ -127,7 +127,7 @@ void uciLoop(void){
                 deadline = budget + now_ms();
 
                 stopped = 0;
-                for (int i = 1; delta_time <= (budget / 2) && i<=5;i++){
+                for (int i = 1; delta_time <= (budget / 2) && i<=64;i++){
                     struct Move temp_move = findBestMove(board,i);
                     if (stopped == 1 && i > 1){
                         break;

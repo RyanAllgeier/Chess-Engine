@@ -1,5 +1,5 @@
 CC = gcc
-CFLAGS =  -Wall -Wextra -O2
+CFLAGS =  -Wall -Wextra -O2 -Wshadow
 
 chess: main.o movegen.o board.o uci.o eval.o search.o
 	$(CC) $(CFLAGS) main.o movegen.o board.o uci.o eval.o search.o -o chess
