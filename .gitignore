@@ -3,3 +3,4 @@ board
 board_san
 *.o
 .vscode/
+chess_*
