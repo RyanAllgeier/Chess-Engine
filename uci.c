@@ -30,14 +30,27 @@ void uciLoop(void){
         else if (strncmp(line,"position",8) == 0){
             char *word;
             board = setup();
-            move_history[0] = hash(board);
             history_count = 1;
 
             word = strtok(line, " ");
             word = strtok(NULL, " ");
+            if((word != NULL) && (strcmp(word,"fen") == 0)){
+                char fen[256] = "";
+                for (int i = 0; i < 6; i++){
+                    word = strtok(NULL," ");
+                    strcat(fen,word);
+                    strcat(fen," ");
+                }
+                board = fillBoard(board,fen);
+                word = strtok(NULL," ");
+            
+            }
             if ((word != NULL) && (strcmp(word,"startpos") == 0)){
                 word = strtok(NULL, " ");
-                if ((word != NULL) && (strcmp(word,"moves")) == 0){
+            }
+            move_history[0] = hash(board);
+
+            if ((word != NULL) && (strcmp(word,"moves")) == 0){
                     word = strtok(NULL," ");
                     while (word != NULL){
                         struct MoveList list;
@@ -55,7 +68,6 @@ void uciLoop(void){
                     }   
                 }
             }
-        }
         else if (strncmp(line,"go",2) == 0){
             struct MoveList list;
             list.count = 0;
