@@ -21,7 +21,7 @@ void captureScore(struct Board board, struct Move *move);
 extern struct Move move_store;
 void pickMove(int i, struct MoveList *list);
 int quiesce(struct Board board, int alpha, int beta);
-extern uint64_t move_history[1000];
+extern uint64_t move_history[10000];
 extern int history_count;
 extern struct Table_Entry table[1<<20];
 
