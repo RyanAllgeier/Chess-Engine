@@ -157,6 +157,9 @@ int negaMax(struct Board board,int depth,int alpha, int beta, int ply){
             return 0;
         }
     }
+    if (board.halfmove_clock >= 100){
+        return 0;
+    }
     uint64_t hash_t = hash(board);
     int slot = history_count + ply - 1;
         for(int i = 2; i <= board.halfmove_clock && slot - i >= 0; i += 2){

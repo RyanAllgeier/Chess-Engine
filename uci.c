@@ -12,7 +12,6 @@
 void uciLoop(void){
     char line[10000];
     struct Board board = setup();
-    srand(time(NULL));
     while (fgets(line, sizeof(line), stdin) != NULL){
         line[strcspn(line,"\n")] = '\0';
         if (strcmp(line,"quit") == 0){
@@ -122,6 +121,9 @@ void uciLoop(void){
                         budget = btime / 2;
                     }
                 }
+                if (budget <= 0){
+                    budget = 10;
+                    }
                 
                 struct timespec a, b;
                 long delta_time = 0;
