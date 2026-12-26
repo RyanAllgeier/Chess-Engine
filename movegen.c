@@ -779,6 +779,7 @@ struct Board makeMove(struct Board board, struct Move move){
         }
 
         board.turn = 'w';
+        board.fullmove_number += 1;
     }
 
     return board;
