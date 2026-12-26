@@ -12,7 +12,7 @@ int stopped = 0;
 int node = 0;
 struct Move move_store;
 
-uint64_t move_history[1000];
+uint64_t move_history[10000];
 int history_count = 0;
 struct Table_Entry table[1<<20];
 

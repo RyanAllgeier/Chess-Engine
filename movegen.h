@@ -2,6 +2,7 @@
 #define MOVEGEN_H
 #include "board.h"
 #include <stdint.h>
+#include <stdbool.h>
 
 struct Move{
     int start; //start index

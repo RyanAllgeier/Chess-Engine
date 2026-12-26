@@ -38,6 +38,7 @@ void uciLoop(void){
                 char fen[256] = "";
                 for (int i = 0; i < 6; i++){
                     word = strtok(NULL," ");
+                    assert(word != NULL);
                     strcat(fen,word);
                     strcat(fen," ");
                 }

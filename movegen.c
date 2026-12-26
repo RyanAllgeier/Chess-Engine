@@ -287,6 +287,7 @@ void addMove(struct MoveList *list, int start, int end, int promotion){
     move.start = start;
     move.end = end;
     move.promotion = promotion;
+    move.score = 0;
     list->moves[list->count] = move;
     list->count += 1;
 }
