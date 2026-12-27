@@ -256,7 +256,7 @@ int fenDigits(char Fen[], int counter, int number){
     }
     int digits = 0;
     int temp = number;
-    for (int i = 0; temp > 0; i++){
+    while (temp > 0){
         digits += 1;
         temp = temp/10;
     }

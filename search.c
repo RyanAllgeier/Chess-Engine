@@ -212,6 +212,9 @@ int negaMax(struct Board board,int depth,int alpha, int beta, int ply){
 }
     int alpha_store = alpha;
     struct Move best_move;
+    best_move.start = -1;
+    best_move.end = -1;
+    best_move.score = 0;
     best_move.promotion = -1;
     for(int i = 0;i<list.count;i++){
         //find highest score and swap into i
