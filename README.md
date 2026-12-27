@@ -30,7 +30,9 @@ Games are played on Cute Chess.
 To add the engine as an option to play against, go to Cute Chess -> tools -> settings -> engines -> add button in bottom left -> input name, location of bat file, location of folder to run within, and change protocol to uci.
 
 ## Results:
+Estimated ELO rating of 1686 +- 48. This calculated from 200 games against stockfish1700 at 60+1. (93-101-6)
 perft checked to depth 5 on starting position and "Kiwipete" giving correct possibilities of 4,865,609 and 193,690,690.
+perft_test went from 2.229 s to 0.603 s after optimizing attack detection.
 Scores of Iterations against each other: (win-loss-draw) 20 games each
 - Negamax vs random mover	20-0-0
 - Move ordering vs without	13-1-6
