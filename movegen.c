@@ -507,44 +507,32 @@ bool attackable(struct Board board, int index, int color){
         team = board.b;
     }
     assert(opponent != -1);
-    
-    uint64_t pawns = pawnAttacks(index,opponent);
-    for (int i = 0; i < 64; i++){
-        if (((pawns >> i) & 1ULL) && ((team.pieces[0] >> i) & 1ULL)){
-            return true;
-        }
-    }
-   
+
+    uint64_t pawns = pawn_attacks[opponent][index];
     uint64_t bishops = bishopAttacks(index,blocked);
-    for (int i = 0; i < 64; i++){
-        if (((bishops >> i) & 1ULL) && ((team.pieces[1] >> i) & 1ULL)){
-            return true;
-        }
-    }
-    uint64_t knights = knightAttacks(index);
-    for (int i = 0; i < 64; i++){
-        if (((knights >> i) & 1ULL) && ((team.pieces[2] >> i) & 1ULL)){
-            return true;
-        }
-    }
+    uint64_t knights = knight_attacks[index];
     uint64_t rooks = rookAttacks(index,blocked);
-    for (int i = 0; i < 64; i++){
-        if (((rooks >> i) & 1ULL) && ((team.pieces[3] >> i) & 1ULL)){
-            return true;
-        }
+    uint64_t king = king_attacks[index];
+    if (pawns & team.pieces[0]){
+        return true;
     }
-    uint64_t queen = queenAttacks(index,blocked);
-    for (int i = 0; i < 64; i++){
-        if (((queen >> i) & 1ULL) && ((team.pieces[4] >> i) & 1ULL)){
-            return true;
-        }
+    if (bishops & team.pieces[1]){
+        return true;
     }
-    uint64_t king = kingAttacks(index);
-    for (int i = 0; i < 64; i++){
-        if (((king >> i) & 1ULL) && ((team.pieces[5] >> i) & 1ULL)){
-            return true;
-        }
+    if (knights & team.pieces[2]){
+        return true;
     }
+    if (rooks & team.pieces[3]){
+        return true;
+    }
+    if ((rooks & team.pieces[4]) || (bishops & team.pieces[4])){
+        return true;
+    }
+    if (king & team.pieces[5]){
+        return true;
+    }
+
+
     return false;
 }
 
