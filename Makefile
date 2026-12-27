@@ -22,6 +22,15 @@ eval.o: eval.c eval.h board.h
 search.o: search.c search.h board.h eval.h movegen.h
 	$(CC) $(CFLAGS) -c search.c
 
-.PHONY: clean
+perft_test: perft_test.o movegen.o board.o
+	$(CC) $(CFLAGS) perft_test.o movegen.o board.o -o perft_test
+
+perft_test.o: perft_test.c movegen.h board.h
+	$(CC) $(CFLAGS) -c perft_test.c
+
+.PHONY: clean test
 clean:
-	rm -f chess movegen.o board.o main.o uci.o search.o eval.o
+	rm -f chess perft_test movegen.o board.o main.o uci.o search.o eval.o perft_test.o
+
+test: perft_test
+	./perft_test
