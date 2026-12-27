@@ -29,6 +29,8 @@ Games are played on Cute Chess.
 
 To add the engine as an option to play against, go to Cute Chess -> tools -> settings -> engines -> add button in bottom left -> input name, location of bat file, location of folder to run within, and change protocol to uci.
 
+There is also a bot account on lichess.com called ChessterBot101, WARNING bot account linked to my computer and engine needs to be running.
+
 ## Results:
 Estimated ELO rating of 1686 +- 48. This calculated from 200 games against stockfish1700 at 60+1. (93-101-6)
 perft checked to depth 5 on starting position and "Kiwipete" giving correct possibilities of 4,865,609 and 193,690,690.
