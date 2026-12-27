@@ -1,0 +1,21 @@
+uci
+isready
+position startpos
+go
+position startpos moves b1a3 a7a6 d2d4 b7b6 c1e3 c7c6 d1d3 d7d6 e1c1
+go
+position startpos moves d2d4 a7a6 d4d5 c7c5 d5c6
+go
+position startpos moves h2h4 a7a6 h4h5 a6a5 h5h6 a5a4 h6g7 b7b6 g7h8q
+go
+position startpos moves c2c4 b7b5 d1b3 d7d6 a2a3 c7c5 b3b5
+go
+position startpos moves b1a3 b8a6 a3b1 a6b8 b1a3 b8a6 a3b1 a6b8 b1a3 b8a6 a3b1 a6b8 b1a3 b8a6 a3b1 a6b8 b1a3 b8a6 a3b1 a6b8
+go
+position fen 4k3/8/8/8/8/8/8/3QK3 w - - 99 80 
+go
+position fen 6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1 moves a1a8
+go
+position fen 6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1 
+go
+quit
