@@ -4,3 +4,4 @@ board_san
 *.o
 .vscode/
 chess_*
+perft_test
